@@ -2,7 +2,7 @@
 // Aucune donnée n'est fabriquée : une erreur de la source est renvoyée telle quelle à l'application.
 const SRC = 'https://mawaqit.net';
 const json = (o, status = 200, age = 0) => new Response(JSON.stringify(o), {
-  status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': age ? `public, max-age=${age}` : 'no-store' }
+  status, headers: { 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff', 'cache-control': age ? `public, max-age=${age}` : 'no-store' }
 });
 
 async function api(url, token) {
@@ -31,6 +31,7 @@ export default {
     const url = new URL(req.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     if (req.method !== 'GET') return json({ error: 'method' }, 405);
+    if (env.LIMITE && !(await env.LIMITE.limit({ key: req.headers.get('cf-connecting-ip') || '' })).success) return json({ error: 'limit' }, 429); // protège le jeton Mawaqit
     try { return await api(url, env.MAWAQIT_TOKEN); } catch { return json({ error: 'source' }, 502); }
   }
 };
