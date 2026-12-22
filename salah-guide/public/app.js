@@ -258,6 +258,7 @@ async function refreshMosque(force) {
 }
 const METH_CC = { fr: 'UOIF', tr: 'Turkey', us: 'NorthAmerica', ca: 'NorthAmerica', gb: 'MoonsightingCommittee', eg: 'Egyptian', sa: 'UmmAlQura', ae: 'Dubai', qa: 'Qatar', kw: 'Kuwait', sg: 'Singapore', pk: 'Karachi', in: 'Karachi', bd: 'Karachi' };
 function calc(key, at) {
+  if (!window.adhan) return null; // module non chargé : « indisponible » plutôt qu'un plantage
   const c = at || S.loc || (S.mosque && isFinite(S.mosque.lat) ? S.mosque : null); if (!c) return null;
   const [y, m, d] = key.split('-').map(Number), A = window.adhan; let p;
   if (S.method === 'UOIF' || S.method === 'Paris') { p = A.CalculationMethod.Other(); p.fajrAngle = p.ishaAngle = S.method === 'UOIF' ? 12 : 18; } else p = A.CalculationMethod[S.method]();
