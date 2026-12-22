@@ -3,12 +3,12 @@
 const METH = { UOIF: 'Musulmans de France (12°)', Paris: 'Grande Mosquée de Paris (18°)', MuslimWorldLeague: 'Muslim World League', Egyptian: 'Egyptian General Authority', UmmAlQura: 'Umm al-Qura', NorthAmerica: 'ISNA', Karachi: 'Karachi', Turkey: 'Diyanet (Turquie)', MoonsightingCommittee: 'Moonsighting Committee', Dubai: 'Dubai', Qatar: 'Qatar', Kuwait: 'Kuwait', Singapore: 'Singapour' };
 const RECS = { Husary_Muallim_128kbps: ['Al-Husary, version pédagogique (lent)', 'Al-Husary, teaching version (slow)'], Husary_128kbps: 'Mahmoud Khalil Al-Husary', Alafasy_128kbps: 'Mishary Rashid Alafasy' };
 const DEF = { lang: 'fr', theme: 'dark', arS: 1, frS: 1, rate: 1, loop: false, reciter: 'Husary_Muallim_128kbps', mosque: null, mode: 'mosque', loc: null, mset: false,
-  method: 'UOIF', school: '', surah: 112, fav: [], known: [], lessons: [], done: 0, auto: false, pace: 1, gap: .7, sess: null,
+  method: 'UOIF', school: '', surah: 112, fav: [], known: [], lessons: [], done: 0, auto: false, pace: 1, gap: .7, sync: 1, surah2: 0, sess: null,
   n: { on: false, next: true, before: true, min: 10, learn: false, at: '19:00' } };
 // Données locales relues avec méfiance : type inattendu = valeur par défaut.
 const clean = o => {
   for (const k in DEF) if (DEF[k] !== null && (typeof o[k] !== typeof DEF[k] || Array.isArray(DEF[k]) !== Array.isArray(o[k]))) o[k] = structuredClone(DEF[k]);
-  const num = (k, a, b) => { if (!(o[k] >= a && o[k] <= b)) o[k] = DEF[k]; }; num('arS', .8, 1.6); num('frS', .85, 1.5); num('rate', .75, 1.25); num('gap', .45, 1.1);
+  const num = (k, a, b) => { if (!(o[k] >= a && o[k] <= b)) o[k] = DEF[k]; }; num('arS', .8, 1.6); num('frS', .85, 1.5); num('rate', .75, 1.25); num('gap', .45, 1.1); num('sync', 0, 1); if (o.surah2 && (!QURAN[o.surah2] || o.surah2 === 1)) o.surah2 = 0;
   if (!QURAN[o.surah] || o.surah === 1) o.surah = 112; o.fav = o.fav.filter(x => QURAN[x]); o.known = o.known.filter(x => QURAN[x]); o.lessons = o.lessons.filter(x => Number.isInteger(x) && x >= 0 && x < 14);
   if (o.loc && !(isFinite(o.loc.lat) && isFinite(o.loc.lon))) o.loc = null; if (o.mosque && !(o.mosque.days && o.mosque.name)) o.mosque = null;
   if (o.sess && !(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].includes(o.sess.p) && Number.isInteger(o.sess.i))) o.sess = null;
@@ -386,11 +386,12 @@ V.priere = id => {
   return `${top_(p.n)}<p class="dim" style="margin-top:-16px">${T(p.w)}. ${T(p.loud)}.</p>
 <div class="card" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">${[[p.r, 'rakʿât fard'], [d ? d.t[i] : '–', d?.calc ? L('Entrée (calculée)', 'Begins (calculated)') : L('Entrée', 'Begins')], [d?.j[i] || '–', 'Jamaʿa']].map(x => `<div class="g4"><b class="num" style="font-size:27px;font-weight:600;line-height:1.1">${x[0]}</b><span class="sm dim">${x[1]}</span></div>`).join('')}</div>
 ${d ? (d.j[i] || d.calc ? '' : `<p class="sm dim">${L('Heure de Jamaʿa non publiée par cette mosquée.', 'Jamaʿa time not published by this mosque.')}</p>`) : `<p class="sm dim">${S.mosque ? L('Horaires de cette mosquée indisponibles.', 'This mosque’s times are unavailable.') : `<a href="#mosquee">${L('Choisis ta mosquée', 'Choose your mosque')}</a> ${L('pour voir l’horaire.', 'to see the time.')}`}</p>`}
-<div class="g8"><button class="b p" data-a="start" data-v="${id},i">${ic('play')}${L('Prier avec la voix', 'Pray with the voice')}</button><p class="sm dim">${L('Pose ton téléphone devant toi. La voix récite, te laisse le temps de réciter après elle, puis passe seule à la suite, jusqu’au salâm.', 'Place your phone in front of you. The voice recites, leaves you time to recite after it, then moves on by itself until the salâm.')}</p></div>
+<div class="g8"><button class="b p" data-a="start" data-v="${id},i">${ic('play')}${L('Prier avec la voix', 'Pray with the voice')}</button><p class="sm dim">${L('Pose ton téléphone devant toi. Récite en même temps que la voix : elle enchaîne seule toutes les étapes, jusqu’au salâm.', 'Place your phone in front of you. Recite along with the voice: it goes through every step by itself until the salâm.')}</p></div>
+<div class="two">${sel('surah', L('Sourate, rakʿa 1', 'Surah, rakʿa 1'), SHORT.map(s => [s, SNAME[s]]), S.surah)}${sel('surah2', L('Sourate, rakʿa 2', 'Surah, rakʿa 2'), SHORT.map(s => [s, SNAME[s]]), surOf(2))}</div>
 <div class="g8"><button class="b" data-a="start" data-v="${id},g">${L('Commencer étape par étape', 'Start step by step')}</button><button class="b" data-a="start" data-v="${id},f">${L('Mode prière complète', 'Full prayer mode')}</button><a class="b" href="#apprendre">${L('Apprendre', 'Learn')}</a></div>
 <p class="sm dim">${L('Tu pries seul, avec une voix pour te guider : un enregistrement ne remplace pas un imam. Récite en remuant les lèvres, même tout bas : pour la plupart des savants, réciter seulement dans sa tête ne suffit pas.', 'You are praying alone, with a voice to guide you: a recording does not replace an imam. Recite by moving your lips, even very quietly: for most scholars, reciting only in your head is not enough.')}</p>
 <p class="sm dim">${L('« Étape par étape » détaille chaque étape avec traduction et audio. « Mode prière complète » n’affiche que l’essentiel.', '“Step by step” explains each step with translation and audio. “Full prayer mode” shows only the essentials.')}</p>
-<div class="g12"><h2>${L('Déroulement', 'Outline')}</h2><div class="list">${Array.from({ length: p.r }, (_, r) => `<div><b class="gold num" style="font-weight:600">${r + 1}</b><span>${steps(p.r).filter(s => s.r === r + 1).map(s => T(s.k === 'surah' ? SNAME[S.surah] : K[s.k].t)).join(', ')}</span></div>`).join('')}</div></div>`;
+<div class="g12"><h2>${L('Déroulement', 'Outline')}</h2><div class="list">${Array.from({ length: p.r }, (_, r) => `<div><b class="gold num" style="font-weight:600">${r + 1}</b><span>${steps(p.r).filter(s => s.r === r + 1).map(s => T(s.k === 'surah' ? SNAME[surOf(s.r)] : K[s.k].t)).join(', ')}</span></div>`).join('')}</div></div>`;
 };
 const pct = () => Math.round(100 * (S.lessons.length + S.known.length) / (LES.length + SHORT.length));
 V.apprendre = () => { const nx = LES.findIndex((_, i) => !S.lessons.includes(i)); return `${top_(L('Apprendre la Salah', 'Learn the Salah'), '', false)}
@@ -420,7 +421,8 @@ V.wudu = a => a === 'complet' ? `${top_(L('Guide complet des ablutions', 'Comple
 /* Guide de prière */
 let gFlip = 0, wake = null, autoT = null, autoOn = false;
 const G = () => S.sess;
-const surIn = s => (G().ov || {})[s.r] || S.surah;
+const surOf = n => (n === 2 && S.surah2) || S.surah;
+const surIn = s => (G().ov || {})[s.r] || surOf(s.r);
 const gTitle = s => T(s.k === 'surah' ? SNAME[surIn(s)] : K[s.k].t);
 V.guide = () => {
   const g = G(); if (!g) return V.prieres(); const p = P.find(x => x.id === g.p), st_ = steps(p.r, g.sc), s = st_[g.i], k = K[s.k], voice = g.m === 'i', full = g.m === 'f' || voice;
@@ -463,7 +465,7 @@ const IM = {
     this.el.src = this.nil; this.el.play().catch(() => {}); if (TTS.v) speechSynthesis.speak(new SpeechSynthesisUtterance(' '));
   },
   stop() { this.t++; this.on = false; this.el.pause(); if (this.cue) window.speechSynthesis?.cancel(); this.cue = null; this.ph = ''; },
-  html() { const c = this.cue; return `<p class="ph ${this.ph === 'you' ? 'gold' : ''}">${{ ready: L('Mets-toi en place, face à la Qibla', 'Get in place, facing the Qibla'), move: L('Change de position', 'Change position'), hear: L('Écoute', 'Listen'), you: L('À toi, récite', 'Your turn, recite'), '': L('En pause', 'Paused') }[this.ph]}</p><div class="bar"><i id="imb" style="transition:none"></i></div>${c ? `${c.label ? `<p class="gold">${c.label}</p>` : ''}<div class="ar" lang="ar">${c.ar}</div><p class="tl" lang="ar-Latn">${c.tl}</p>` : ''}`; },
+  html() { const c = this.cue; return `<p class="ph ${this.ph === 'you' ? 'gold' : ''}">${{ ready: L('Mets-toi en place, face à la Qibla', 'Get in place, facing the Qibla'), move: L('Change de position', 'Change position'), hear: S.sync ? L('Récite avec la voix', 'Recite with the voice') : L('Écoute', 'Listen'), you: L('À toi, récite', 'Your turn, recite'), '': L('En pause', 'Paused') }[this.ph]}</p><div class="bar"><i id="imb" style="transition:none"></i></div>${c ? `${c.label ? `<p class="gold">${c.label}</p>` : ''}<div class="ar" lang="ar">${c.ar}</div><p class="tl" lang="ar-Latn">${c.tl}</p>${S.sync && c.next ? `<p class="sm dim" lang="ar-Latn">${L('Puis', 'Then')} : ${c.next}</p>` : ''}` : ''}`; },
   show(ph, cue) { this.ph = ph; if (cue !== undefined) this.cue = cue; const e = $('#cue'); if (e) e.innerHTML = this.html(); },
   bar(x) { const b = $('#imb'); if (b) b.style.width = Math.min(100, 100 * x) + '%'; },
   tick: ms => new Promise(ok => setTimeout(ok, ms)),
@@ -491,7 +493,7 @@ const IM = {
     const g = G(), s = steps(P.find(x => x.id === g.p).r, g.sc)[g.i], k = K[s.k], say = s.k === 'surah' ? [['q' + surIn(s)]] : k.say;
     try {
       if (g.i === 0) { this.show('ready', null); await this.wait(6, t); }
-      if (k.lead || s.up) { const c = cuesOf('takbir')[0]; this.show('hear', c); await this.play(c, t); this.show('move'); await this.wait(Math.max(2.5, 5 * S.gap), t); }
+      if (k.lead || s.up) { const c = cuesOf('takbir')[0]; this.show('hear', c); await this.play(c, t); this.show('move'); await this.wait(S.sync ? 2.8 : Math.max(2.5, 5 * S.gap), t); }
       if (s.taw) await this.each('taawwudh', 1, '', t);
       for (const [id, n, lb] of say) await this.each(id, n || 1, T(lb), t);
       if (s.k === 'fatiha') { this.show('you', { ar: 'آمِينَ', tl: 'Âmîn' }); await this.wait(2.5, t); }
@@ -500,8 +502,10 @@ const IM = {
   },
   async each(id, n, label, t) {
     const all = cuesOf(id), cs = id[0] === 'q' && G().sc === 'maliki' ? all.slice(1) : all; // malikites : Basmala non récitée dans la prière obligatoire
-    for (const c of cs) for (let i = 0; i < n; i++) {
-      c.label = label || (n > 1 ? `${i + 1} / ${n}` : ''); this.show('hear', c); const d = await this.play(c, t);
+    for (const [j, c] of cs.entries()) for (let i = 0; i < n; i++) {
+      c.next = cs[j + 1]?.tl;
+      c.label = label || (n > 1 ? `${i + 1} / ${n}` : ''); this.show('hear', c); if (S.sync && !i) await this.wait(.7, t); // le texte apparaît juste avant la voix
+      const d = await this.play(c, t); if (S.sync && d) { await this.wait(.3, t); continue; }
       this.show('you'); await this.wait(d ? Math.max(1.8, d * S.gap + .5) : 3 + c.tl.split(' ').length * .8, t); // injoignable : temps de lecture
     }
   },
@@ -583,7 +587,7 @@ V.reglages = () => `${top_(L('Paramètres', 'Settings'))}
 <section class="g18"><h2>${L('Affichage', 'Display')}</h2><div class="fld"><span>${L('Langue', 'Language')}</span>${seg('lang', [['fr', 'Français'], ['en', 'English']])}</div><div class="fld"><span>${L('Thème', 'Theme')}</span>${seg('theme', [['dark', L('Sombre', 'Dark')], ['light', L('Clair', 'Light')]])}</div>
 <label class="fld"><span>${L('Taille du texte arabe', 'Arabic text size')}</span><input type="range" id="arS" data-c="arS" min=".8" max="1.6" step=".1" value="${S.arS}"></label><p class="ar" lang="ar">${D.takbir[0]}</p><label class="fld"><span>${L('Taille du texte français', 'Translation text size')}</span><input type="range" id="frS" data-c="frS" min=".85" max="1.5" step=".05" value="${S.frS}"></label><p class="tr">${T(D.takbir[2])}</p></section>
 <section class="g18"><h2>Audio</h2>${sel('reciter', L('Récitateur du Coran', 'Qurʾan reciter'), Object.entries(RECS).map(([k, v]) => [k, T(v)]), S.reciter)}<div class="fld"><span>${L('Vitesse', 'Speed')}</span>${seg('rate', [[.75, '0.75×'], [1, '1×'], [1.25, '1.25×']])}</div>${sw('loop', L('Répétition automatique', 'Automatic repeat'), '', S.loop)}</section>
-<section class="g18"><h2>${L('Prière', 'Prayer')}</h2>${sel('school', L('Méthode / école juridique', 'Method / school of law'), [['', L('Non précisée', 'Not specified')], ...Object.entries(SCH)], S.school)}${sel('surah', L('Sourate après Al-Fâtiha', 'Surah after Al-Fâtiha'), SHORT.map(s => [s, SNAME[s]]), S.surah)}<div class="fld"><span>${L('Prière avec la voix : temps pour réciter', 'Prayer with the voice: time to recite')}</span>${seg('gap', [[.45, L('Court', 'Short')], [.7, 'Normal'], [1.1, L('Long', 'Long')]])}</div>${sw('auto', L('Avance automatique', 'Auto-advance'), L('En mode prière complète, passe seul à l’étape suivante.', 'In full prayer mode, moves to the next step by itself.'), S.auto)}${S.auto ? `<div class="fld"><span>${L('Rythme', 'Pace')}</span>${seg('pace', [[1.5, L('Lent', 'Slow')], [1, 'Normal'], [.75, L('Rapide', 'Fast')]])}</div>` : ''}</section>
+<section class="g18"><h2>${L('Prière', 'Prayer')}</h2>${sel('school', L('Méthode / école juridique', 'Method / school of law'), [['', L('Non précisée', 'Not specified')], ...Object.entries(SCH)], S.school)}${sel('surah', L('Sourate, rakʿa 1', 'Surah, rakʿa 1'), SHORT.map(s => [s, SNAME[s]]), S.surah)}${sel('surah2', L('Sourate, rakʿa 2', 'Surah, rakʿa 2'), SHORT.map(s => [s, SNAME[s]]), surOf(2))}<div class="fld"><span>${L('Prière avec la voix', 'Prayer with the voice')}</span>${seg('sync', [[1, L('En même temps', 'Together')], [0, L('Répéter après', 'Repeat after')]])}</div>${S.sync ? '' : `<div class="fld"><span>${L('Temps pour répéter', 'Time to repeat')}</span>${seg('gap', [[.45, L('Court', 'Short')], [.7, 'Normal'], [1.1, L('Long', 'Long')]])}</div>`}${sw('auto', L('Avance automatique', 'Auto-advance'), L('En mode prière complète, passe seul à l’étape suivante.', 'In full prayer mode, moves to the next step by itself.'), S.auto)}${S.auto ? `<div class="fld"><span>${L('Rythme', 'Pace')}</span>${seg('pace', [[1.5, L('Lent', 'Slow')], [1, 'Normal'], [.75, L('Rapide', 'Fast')]])}</div>` : ''}</section>
 <section class="g18"><h2>${L('Horaires', 'Times')}</h2><div class="list">${link('mosquee', S.mosque ? esc(S.mosque.name) : L('Choisir ma mosquée', 'Choose my mosque'), S.mode === 'calc' ? L('Horaires calculés utilisés', 'Using calculated times') : '', 'pin')}</div>${methodSel()}<p class="sm dim">${L('La méthode ne sert que si tu actives les horaires calculés.', 'The method is only used if you turn on calculated times.')}</p></section>
 <section class="g18"><h2>Notifications</h2>${sw('n.on', L('Activer les notifications', 'Enable notifications'), L('Elles arrivent tant que l’application reste ouverte, même en arrière-plan. Fermée, elle ne peut pas te prévenir.', 'They arrive while the app stays open, even in the background. Once closed, it cannot alert you.'), S.n.on)}${S.n.on ? `${sw('n.next', L('À l’heure de la prière', 'At prayer time'), '', S.n.next)}${sw('n.before', L('Rappel avant la prière', 'Reminder before prayer'), '', S.n.before)}${S.n.before ? sel('n.min', L('Combien de temps avant', 'How long before'), [5, 10, 15, 30].map(x => [x, x + ' min']), S.n.min) : ''}${sw('n.learn', L('Rappel d’apprentissage', 'Learning reminder'), '', S.n.learn)}${S.n.learn ? `<label class="fld"><span>${L('Heure du rappel', 'Reminder time')}</span><input type="time" id="nat" data-c="n.at" value="${S.n.at}"></label>` : ''}<button class="b s" data-a="testN">${L('Envoyer une notification de test', 'Send a test notification')}</button>` : ''}</section>
 <section class="g12"><button class="b" data-a="reset">${L('Réinitialiser ma progression', 'Reset my progress')}</button></section>`;
@@ -637,7 +641,7 @@ const ACT = {
   loop() { S.loop = !S.loop; save(); document.querySelectorAll('[data-a=loop]').forEach(b => b.setAttribute('aria-pressed', S.loop)); },
   rate(v) { S.rate = +v; au.defaultPlaybackRate = au.playbackRate = S.rate; save(); document.querySelectorAll('[data-a=rate]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === S.rate)); },
   addAudio(id) { const f = $('#file'); f.value = ''; f.onchange = async () => { const b = f.files[0]; if (!b) return; if (b.size > 2e7) return toast(L('Fichier trop lourd (20 Mo maximum).', 'File too large (20 MB maximum).')); if (!b.type.startsWith('audio/')) return toast(L('Ce fichier n’est pas un audio.', 'This file is not audio.')); own[id] = URL.createObjectURL(b); let ok = true; try { await idb(s => s.put(b, id)); } catch { ok = false; } render(true); toast(ok ? L('Audio ajouté sur cet appareil.', 'Audio added on this device.') : L('Audio ajouté pour cette visite seulement.', 'Audio added for this visit only.')); }; f.click(); },
-  pick() { dlg(`<div class="g18"><h2>${L('Quelle prière ?', 'Which prayer?')}</h2><p class="dim sm">${L('La voix te guide du début à la fin. Pour avancer à la main, passe par l’onglet Prières.', 'The voice guides you from start to finish. To move manually, use the Prayers tab.')}</p><div class="list">${P.map(p => `<button data-a="start" data-v="${p.id},i"><b style="flex:1;font-weight:600">${p.n}</b><span class="dim">${p.r} rakʿât</span></button>`).join('')}</div><button class="b" data-a="close">${L('Annuler', 'Cancel')}</button></div>`); },
+  pick() { dlg(`<div class="g18"><h2>${L('Quelle prière ?', 'Which prayer?')}</h2><p class="dim sm">${L('Récite en même temps que la voix, du début à la fin. Pour avancer à la main, passe par l’onglet Prières.', 'Recite along with the voice, from start to finish. To move manually, use the Prayers tab.')}</p><div class="list">${P.map(p => `<button data-a="start" data-v="${p.id},i"><b style="flex:1;font-weight:600">${p.n}</b><span class="dim">${p.r} rakʿât</span></button>`).join('')}</div><button class="b" data-a="close">${L('Annuler', 'Cancel')}</button></div>`); },
   close() { $('#dlg').close(); },
   start(v) { const [p, m] = v.split(','); if ($('#dlg').open) $('#dlg').close(); startP(p, m); },
   im() { if (IM.on) { IM.stop(); return render(true); } stop(); IM.unlock(); IM.on = true; render(true); IM.run(); },
@@ -652,7 +656,7 @@ const ACT = {
   lesson(v) { const i = +v; if (!S.lessons.includes(i)) S.lessons.push(i); save(); go(i + 1 < LES.length ? 'cours-' + (i + 2) : 'apprendre'); },
   unlesson(v) { S.lessons = S.lessons.filter(x => x !== +v); save(); render(true); },
   fav(v) { tog('fav', +v); save(); render(true); toast(S.fav.includes(+v) ? L('Ajoutée à Mes sourates', 'Added to My surahs') : L('Retirée de Mes sourates', 'Removed from My surahs')); },
-  use(v) { S.surah = +v; save(); render(true); toast(SNAME[v] + L(' sera utilisée dans tes prières', ' will be used in your prayers')); },
+  use(v) { S.surah = +v; S.surah2 = 0; save(); render(true); toast(SNAME[v] + L(' sera utilisée dans tes prières', ' will be used in your prayers')); },
   known(v) { tog('known', +v); save(); render(true); },
   wu(v) { const n = wi + +v; if (n >= WUDU.length) { wi = 0; if (!S.lessons.includes(0)) S.lessons.push(0); save(); toast(L('Ablutions terminées', 'Wudû completed')); return go('apprendre'); } wi = Math.max(0, n); stop(); render(); },
   near() { find(async () => SOURCE.near(await locate())); },
@@ -692,7 +696,7 @@ document.addEventListener('change', async e => {
   if (k === 'calc') { S.mode = v ? 'calc' : 'mosque'; save(); if (v && !S.loc) try { await locate(); } catch (x) { if (!S.mosque) toast(x.loc); } return render(true); }
   if (k === 'n.on' && v) { if (!('Notification' in window)) { el.checked = false; return toast(L('Notifications non prises en charge ici. Sur iPhone, ajoute d’abord l’app à l’écran d’accueil.', 'Notifications not supported here. On iPhone, add the app to the Home Screen first.')); } if (await Notification.requestPermission() !== 'granted') { el.checked = false; return toast(L('Notifications refusées par le navigateur.', 'Notifications denied by the browser.')); } }
   if (k.startsWith('n.')) S.n[k.slice(2)] = k === 'n.min' ? +v : v; else S[k] = typeof DEF[k] === 'number' ? +v : v;
-  if (k === 'reciter') stop(); if (k === 'method') S.mset = true; save(); render(true);
+  if (k === 'reciter') stop(); if (k === 'method') S.mset = true; if (k === 'surah' && S.surah2 === S.surah) S.surah2 = 0; save(); render(true);
 });
 document.addEventListener('keydown', e => { if (route().p === 'guide' && S.sess && !$('#dlg').open) { if (e.key === 'ArrowRight') ACT.gn(); if (e.key === 'ArrowLeft') ACT.gp(); } });
 
