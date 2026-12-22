@@ -425,15 +425,15 @@ const surOf = n => (n === 2 && S.surah2) || S.surah;
 const surIn = s => (G().ov || {})[s.r] || surOf(s.r);
 const gTitle = s => T(s.k === 'surah' ? SNAME[surIn(s)] : K[s.k].t);
 V.guide = () => {
-  const g = G(); if (!g) return V.prieres(); const p = P.find(x => x.id === g.p), st_ = steps(p.r, g.sc), s = st_[g.i], k = K[s.k], voice = g.m === 'i', full = g.m === 'f' || voice;
-  if (!s) return V.accueil();
+  const g = G(); if (!g) return V.prieres(); const p = P.find(x => x.id === g.p), st_ = steps(p.r, g.sc), s = st_[g.i], k = K[s.k], full = g.m === 'f';
+  if (!s) return V.accueil(); if (g.m === 'i') return IM.view(p, st_);
   const say = s.k === 'surah' ? [['q' + surIn(s)]] : k.say, lead = k.lead || (s.up ? ['En te relevant', 'As you stand up'] : null), mine = st_.filter(x => x.r === s.r);
   const leadH = lead ? `<p class="body" style="text-align:center">${T(lead)} : <b class="gold">Allâhu Akbar</b></p>` : '';
-  return `<header class="g12"><div class="top"><button class="ic" data-a="quit" aria-label="${L('Quitter', 'Exit')}">${ic('x')}</button><div class="g4"><span class="sm dim">${p.n}</span><span class="rk num" aria-live="polite">Rakʿa ${s.r} / ${p.r}</span></div>${voice ? `<button class="ic" data-a="im" aria-label="${IM.on ? L('Pause', 'Pause') : L('Reprendre', 'Resume')}">${ic(IM.on ? 'pause' : 'play')}</button>` : full ? `<button class="ic" data-a="auto" aria-pressed="${autoOn}" aria-label="${L('Avance automatique', 'Auto-advance')}">${ic(autoOn ? 'pause' : 'play')}</button>` : `<span class="dim num">${g.i + 1} / ${st_.length}</span>`}</div>
-<div class="dots" role="progressbar" aria-valuemin="1" aria-valuemax="${st_.length}" aria-valuenow="${g.i + 1}">${mine.map(x => `<i class="${st_.indexOf(x) <= g.i ? 'd' : ''}"></i>`).join('')}</div>${full && autoOn && !voice ? `<div class="bar"><i data-auto style="transition:none"></i></div>` : ''}</header>
+  return `<header class="g12"><div class="top"><button class="ic" data-a="quit" aria-label="${L('Quitter', 'Exit')}">${ic('x')}</button><div class="g4"><span class="sm dim">${p.n}</span><span class="rk num" aria-live="polite">Rakʿa ${s.r} / ${p.r}</span></div>${full ? `<button class="ic" data-a="auto" aria-pressed="${autoOn}" aria-label="${L('Avance automatique', 'Auto-advance')}">${ic(autoOn ? 'pause' : 'play')}</button>` : `<span class="dim num">${g.i + 1} / ${st_.length}</span>`}</div>
+<div class="dots" role="progressbar" aria-valuemin="1" aria-valuemax="${st_.length}" aria-valuenow="${g.i + 1}">${mine.map(x => `<i class="${st_.indexOf(x) <= g.i ? 'd' : ''}"></i>`).join('')}</div>${full && autoOn ? `<div class="bar"><i data-auto style="transition:none"></i></div>` : ''}</header>
 <div class="mid"><div class="g8" style="text-align:center"><h1 tabindex="-1">${gTitle(s)}</h1>${full ? '' : `<p class="body dim">${T(k.p)}</p>`}</div>
-${k.f2 ? `<div class="two">${fig(k.f, L('Tête à droite', 'Head to the right'))}${fig(k.f2, L('Tête à gauche', 'Head to the left'))}</div>` : fig(k.f, gTitle(s))}${voice ? `<div id="cue" class="g12" aria-live="off">${IM.html()}</div>${IM.on ? '' : `<button class="b p" data-a="im">${ic('play')}${L('Reprendre la prière', 'Resume the prayer')}</button>`}` : leadH}
-<div class="g18" ${voice ? 'hidden' : ''}>${s.taw && !full ? rec('taawwudh', { label: L('Avant, à voix basse', 'First, silently') }) : ''}${say.map((x, i) => rec(x[0], { n: x[1], label: T(x[2]), min: full, noAudio: (full || k.f2) && i < say.length - 1 && x[0] === say[i + 1][0] })).join('')}</div>
+${k.f2 ? `<div class="two">${fig(k.f, L('Tête à droite', 'Head to the right'))}${fig(k.f2, L('Tête à gauche', 'Head to the left'))}</div>` : fig(k.f, gTitle(s))}${leadH}
+<div class="g18">${s.taw && !full ? rec('taawwudh', { label: L('Avant, à voix basse', 'First, silently') }) : ''}${say.map((x, i) => rec(x[0], { n: x[1], label: T(x[2]), min: full, noAudio: (full || k.f2) && i < say.length - 1 && x[0] === say[i + 1][0] })).join('')}</div>
 ${s.k === 'surah' && !full ? `<div class="g8"><p class="sm dim" style="text-align:center">${L('Sourate recommandée pour débuter : Al-Ikhlâs.', 'Recommended surah for beginners: Al-Ikhlâs.')}</p><button class="b s" data-a="chg">${L('Choisir une autre sourate', 'Choose another surah')}</button></div>` : ''}
 ${full ? (g.i < st_.length - 1 ? `<p class="chain">${L('Ensuite', 'Next')} : ${st_[g.i + 1].r > s.r ? `Rakʿa ${s.r + 1}, ` : ''}${gTitle(st_[g.i + 1])}</p>` : '') : divs(k.dv)}</div>
 <div class="foot"><button class="b" data-a="gp" ${g.i ? '' : 'disabled'} aria-label="${L('Étape précédente', 'Previous step')}">${ic('back')}</button><button class="b p" data-a="gn">${g.i < st_.length - 1 ? L('Suivant', 'Next') : L('Terminer', 'Finish')}${ic('nx')}</button></div>`;
@@ -464,9 +464,47 @@ const IM = {
     if (!this.nil) { const w = new Uint8Array(844).fill(128), h = new DataView(w.buffer), S4 = (o, x) => [...x].forEach((c, i) => h.setUint8(o + i, c.charCodeAt())); S4(0, 'RIFF'); h.setUint32(4, 836, true); S4(8, 'WAVEfmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true); h.setUint32(24, 8000, true); h.setUint32(28, 8000, true); h.setUint16(32, 1, true); h.setUint16(34, 8, true); S4(36, 'data'); h.setUint32(40, 800, true); this.nil = URL.createObjectURL(new Blob([w], { type: 'audio/wav' })); }
     this.el.src = this.nil; this.el.play().catch(() => {}); if (TTS.v) speechSynthesis.speak(new SpeechSynthesisUtterance(' '));
   },
-  stop() { this.t++; this.on = false; this.el.pause(); if (this.cue) window.speechSynthesis?.cancel(); this.cue = null; this.ph = ''; },
-  html() { const c = this.cue; return `<p class="ph ${this.ph === 'you' ? 'gold' : ''}">${{ ready: L('Mets-toi en place, face à la Qibla', 'Get in place, facing the Qibla'), move: L('Change de position', 'Change position'), hear: S.sync ? L('Récite avec la voix', 'Recite with the voice') : L('Écoute', 'Listen'), you: L('À toi, récite', 'Your turn, recite'), '': L('En pause', 'Paused') }[this.ph]}</p><div class="bar"><i id="imb" style="transition:none"></i></div>${c ? `${c.label ? `<p class="gold">${c.label}</p>` : ''}<div class="ar" lang="ar">${c.ar}</div><p class="tl" lang="ar-Latn">${c.tl}</p>${S.sync && c.next ? `<p class="sm dim" lang="ar-Latn">${L('Puis', 'Then')} : ${c.next}</p>` : ''}` : ''}`; },
-  show(ph, cue) { this.ph = ph; if (cue !== undefined) this.cue = cue; const e = $('#cue'); if (e) e.innerHTML = this.html(); },
+  stop() { this.t++; this.on = false; this.el.pause(); if (this.syn) window.speechSynthesis?.cancel(); this.syn = false; this.ph = ''; },
+  /* Toute la prière mise à plat, phrase par phrase : { s: étape, ar, tl, src, label } */
+  plan() {
+    const g = G(), o = []; steps(P.find(x => x.id === g.p).r, g.sc).forEach((s, i) => {
+      const k = K[s.k], add = (c, x) => o.push({ s: i, ...c, ...x });
+      if (k.lead || s.up) add(cuesOf('takbir')[0], { label: T(k.lead || ['En te relevant', 'As you stand up']), move: true });
+      if (s.taw) cuesOf('taawwudh').forEach(c => add(c));
+      for (const [id, n, lb] of s.k === 'surah' ? [['q' + surIn(s)]] : k.say) {
+        const all = cuesOf(id), cs = id[0] === 'q' && g.sc === 'maliki' ? all.slice(1) : all; // malikites : Basmala non récitée dans la prière obligatoire
+        for (let j = 0; j < (n || 1); j++) cs.forEach(c => add(c, { label: T(lb) || '' }));
+      }
+      if (s.k === 'fatiha') add({ ar: 'آمِينَ', tl: 'Âmîn' }, { mute: true });
+    }); return o;
+  },
+  at(pl) { const g = G(); return Number.isInteger(g.li) && pl[g.li]?.s === g.i ? g.li : Math.max(0, pl.findIndex(c => c.s === g.i)); },
+  view(p, st_) {
+    const g = G(), pl = this.plan(), li = this.at(pl); let n = 0;
+    return `<header class="top"><button class="ic" data-a="quit" aria-label="${L('Quitter', 'Exit')}">${ic('x')}</button><h1 tabindex="-1" style="font-size:22px">${p.n}</h1><span class="rk num" id="lrk" aria-live="polite">Rakʿa ${st_[g.i].r} / ${p.r}</span></header>
+<div class="lv">${st_.map((s, i) => { const k = K[s.k], head = s.r !== n ? `<h2 class="lr">Rakʿa ${n = s.r} / ${p.r}</h2>` : '';
+      return `${head}<section data-s="${i}" class="${i === g.i ? 'cur' : ''}"><h3>${gTitle(s)}</h3>${k.f2 ? `<div class="two">${fig(k.f, L('Tête à droite', 'Head to the right'))}${fig(k.f2, L('Tête à gauche', 'Head to the left'))}</div>` : fig(k.f, gTitle(s))}${pl.map((c, j) => c.s === i ? `<button data-a="il" data-v="${j}" class="ln${j === li ? ' on' : ''}"${j === li ? ' aria-current="true"' : ''}>${c.label ? `<small>${c.label}</small>` : ''}<span class="ar" lang="ar">${c.ar}</span><span class="tl" lang="ar-Latn">${c.tl}</span></button>` : '').join('')}</section>`; }).join('')}</div>
+<div class="foot lp"><p class="sm dim" id="lph" style="text-align:center">${this.txt()}</p><div class="bar"><i id="imb" style="transition:none"></i></div>
+<div class="row"><button class="ic" data-a="irate" aria-label="${L('Vitesse', 'Speed')}"><span class="num" id="lrt">${S.rate}×</span></button><button class="ic" data-a="gp" aria-label="${L('Partie précédente', 'Previous part')}">${ic('back')}</button><button class="ic big" data-a="im" id="lpp" aria-label="${this.on ? L('Pause', 'Pause') : L('Lecture', 'Play')}">${ic(this.on ? 'pause' : 'play')}</button><button class="ic" data-a="gn" aria-label="${L('Partie suivante', 'Next part')}">${ic('nx')}</button><button class="ic${this.rep ? ' rp' : ''}" data-a="irep" id="lrep" aria-pressed="${!!this.rep}" aria-label="${L('Répéter cette partie', 'Repeat this part')}">${ic('loop')}</button></div></div>`;
+  },
+  txt() { return { ready: L('Mets-toi en place, face à la Qibla', 'Get in place, facing the Qibla'), move: L('Change de position', 'Change position'), hear: S.sync ? L('Récite avec la voix', 'Recite with the voice') : L('Écoute', 'Listen'), you: L('À toi, récite', 'Your turn, recite'), '': L('En pause', 'Paused') }[this.ph]; },
+  show(ph) { this.ph = ph; const e = $('#lph'); if (e) e.textContent = this.txt(); this.bar(0); },
+  btn() { const b = $('#lpp'); if (b) { b.innerHTML = ic(this.on ? 'pause' : 'play'); b.setAttribute('aria-label', this.on ? L('Pause', 'Pause') : L('Lecture', 'Play')); } },
+  /* Allume la phrase en cours et la garde au milieu de l'écran, sauf si la personne fait défiler elle-même. */
+  mark(pl, li, force) {
+    const g = G(), i = pl[li].s; g.li = li; if (g.i !== i) { g.i = i; } save();
+    document.querySelectorAll('.lv .on').forEach(x => { x.classList.remove('on'); x.removeAttribute('aria-current'); }); document.querySelectorAll('.lv .cur').forEach(x => x.classList.remove('cur'));
+    const e = $(`.lv [data-v="${li}"]`), c = $(`.lv [data-s="${i}"]`); e?.classList.add('on'); e?.setAttribute('aria-current', 'true'); c?.classList.add('cur');
+    const p = P.find(x => x.id === g.p), k = $('#lrk'), rt = `Rakʿa ${steps(p.r, g.sc)[i].r} / ${p.r}`; if (k && k.textContent !== rt) k.textContent = rt;
+    if (!e || (!force && Date.now() < (this.free || 0))) return;
+    const y = pl[li - 1]?.s !== i ? c.getBoundingClientRect().top + scrollY - 76 : e.getBoundingClientRect().top + scrollY - (innerHeight - 63 - e.offsetHeight) / 2;
+    clearTimeout(this.fix); if (force !== 2) this.fix = setTimeout(() => { // la page a bougé (police arabe chargée) : on recentre
+      const b = e.getBoundingClientRect(); if (e.isConnected && G()?.li === li && Date.now() > (this.free || 0) && (b.top < 64 || b.bottom > innerHeight - 127)) this.mark(pl, li, 2); }, 700);
+    scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  },
+  jump(li) { stop(); this.t++; this.el.pause(); if (this.syn) window.speechSynthesis?.cancel(); this.syn = false; this.free = 0; const pl = this.plan(); G().ready = 1; this.mark(pl, Math.max(0, Math.min(pl.length - 1, li)), true); if (this.on) this.run(); },
+  part(d) { const pl = this.plan(), li = this.at(pl), i = pl[li].s, a = pl.findIndex(c => c.s === i); if (d < 0 && li > a) return this.jump(a); const j = pl.findIndex(c => c.s === i + d); if (j >= 0) this.jump(j); else if (d > 0) this.end(); else this.jump(0); },
+  end() { const p = G().p; this.stop(); S.done++; S.sess = null; save(); navigator.vibrate?.([30, 60, 30]); location.replace('#termine-' + p); },
   bar(x) { const b = $('#imb'); if (b) b.style.width = Math.min(100, 100 * x) + '%'; },
   tick: ms => new Promise(ok => setTimeout(ok, ms)),
   async wait(sec, t) { const t0 = performance.now(); for (;;) { const x = (performance.now() - t0) / 1000; if (t !== this.t) throw 0; if (x >= sec) return; this.bar(x / sec); await this.tick(50); } },
@@ -485,31 +523,29 @@ const IM = {
     }
   },
   async speak(c, t) { // salâm : voix de synthèse de l'appareil si elle existe
-    if (!TTS.v) return 0; const u = new SpeechSynthesisUtterance(c.ar), t0 = performance.now(); let done = false; u.voice = TTS.v; u.lang = TTS.v.lang; u.rate = .8 * S.rate; u.onend = u.onerror = () => { done = true; }; speechSynthesis.speak(u);
+    if (!TTS.v || c.mute) return 0; this.syn = true; const u = new SpeechSynthesisUtterance(c.ar), t0 = performance.now(); let done = false; u.voice = TTS.v; u.lang = TTS.v.lang; u.rate = .8 * S.rate; u.onend = u.onerror = () => { done = true; }; speechSynthesis.speak(u);
     while (!done && performance.now() - t0 < 9000) { await this.tick(50); if (t !== this.t) throw 0; } return (performance.now() - t0) / 1000;
   },
   async run() {
-    const t = ++this.t; this.el.pause(); this.cue = null; if (!this.on) return this.show('');
-    const g = G(), s = steps(P.find(x => x.id === g.p).r, g.sc)[g.i], k = K[s.k], say = s.k === 'surah' ? [['q' + surIn(s)]] : k.say;
+    const t = ++this.t; this.el.pause(); if (!this.on) return this.show(''); const pl = this.plan(); let li = this.at(pl);
     try {
-      if (g.i === 0) { this.show('ready', null); await this.wait(6, t); }
-      if (k.lead || s.up) { const c = cuesOf('takbir')[0]; this.show('hear', c); await this.play(c, t); this.show('move'); await this.wait(S.sync ? 2.8 : Math.max(2.5, 5 * S.gap), t); }
-      if (s.taw) await this.each('taawwudh', 1, '', t);
-      for (const [id, n, lb] of say) await this.each(id, n || 1, T(lb), t);
-      if (s.k === 'fatiha') { this.show('you', { ar: 'آمِينَ', tl: 'Âmîn' }); await this.wait(2.5, t); }
-      if (t === this.t) ACT.gn();
+      this.mark(pl, li, true); await document.fonts.ready; if (t !== this.t) return; this.mark(pl, li, true); if (li === 0 && !G().ready) { this.show('ready'); await this.wait(6, t); G().ready = 1; }
+      for (;;) {
+        const c = pl[li]; this.mark(pl, li); this.show(c.mute ? 'you' : 'hear');
+        if (c.mute) await this.wait(2.5, t);
+        else {
+          await this.wait(S.sync ? .6 : .2, t); const d = await this.play(c, t); // la phrase s'allume juste avant la voix
+          if (!d) { this.show('you'); await this.wait(3 + c.tl.split(' ').length * .8, t); } // son injoignable : temps de lecture
+          else if (!S.sync) { this.show('you'); await this.wait(Math.max(1.8, d * S.gap + .5), t); }
+          if (c.move) { this.show('move'); await this.wait(S.sync ? 2.8 : Math.max(2.5, 5 * S.gap), t); } else if (S.sync) await this.wait(.2, t);
+        }
+        if (this.rep && pl[li + 1]?.s !== c.s) li = pl.findIndex(x => x.s === c.s); else li++;
+        if (li >= pl.length) return this.end();
+      }
     } catch (e) { if (e !== 0) throw e; }
   },
-  async each(id, n, label, t) {
-    const all = cuesOf(id), cs = id[0] === 'q' && G().sc === 'maliki' ? all.slice(1) : all; // malikites : Basmala non récitée dans la prière obligatoire
-    for (const [j, c] of cs.entries()) for (let i = 0; i < n; i++) {
-      c.next = cs[j + 1]?.tl;
-      c.label = label || (n > 1 ? `${i + 1} / ${n}` : ''); this.show('hear', c); if (S.sync && !i) await this.wait(.7, t); // le texte apparaît juste avant la voix
-      const d = await this.play(c, t); if (S.sync && d) { await this.wait(.3, t); continue; }
-      this.show('you'); await this.wait(d ? Math.max(1.8, d * S.gap + .5) : 3 + c.tl.split(' ').length * .8, t); // injoignable : temps de lecture
-    }
-  },
 };
+for (const ev of ['wheel', 'touchmove']) addEventListener(ev, () => { IM.free = Date.now() + 5000; }, { passive: true });
 const wakeOn = async () => { try { if (!wake || wake.released) wake = await navigator.wakeLock?.request('screen'); } catch {} };
 const wakeOff = () => { wake?.release?.().catch?.(() => {}); wake = null; };
 
@@ -608,7 +644,7 @@ function render(keep) {
   const r = route(), y = scrollY, app = $('#app'), here = r.p + (r.a || ''), q = $('#q')?.value;
   Object.assign(document.documentElement, { lang: S.lang }); document.documentElement.dataset.theme = S.theme; document.documentElement.style.cssText = `--ar:${S.arS};--fr:${S.frS}`;
   $('meta[name=theme-color]').content = S.theme === 'dark' ? '#09090a' : '#ffffff';
-  const g = r.p === 'guide' && S.sess; app.className = g ? 'guide' + (S.sess.m !== 'g' ? ' full' : '') : '';
+  const g = r.p === 'guide' && S.sess; app.className = g ? 'guide' + (S.sess.m === 'f' ? ' full' : S.sess.m === 'i' ? ' live' : '') : '';
   const f = document.activeElement?.id; app.innerHTML = V[r.p](r.a);
   if (q && $('#q')) $('#q').value = q;
   $('#nav').hidden = !!g || r.p === 'termine'; $('#nav').style.display = $('#nav').hidden ? 'none' : '';
@@ -644,12 +680,15 @@ const ACT = {
   pick() { dlg(`<div class="g18"><h2>${L('Quelle prière ?', 'Which prayer?')}</h2><p class="dim sm">${L('Récite en même temps que la voix, du début à la fin. Pour avancer à la main, passe par l’onglet Prières.', 'Recite along with the voice, from start to finish. To move manually, use the Prayers tab.')}</p><div class="list">${P.map(p => `<button data-a="start" data-v="${p.id},i"><b style="flex:1;font-weight:600">${p.n}</b><span class="dim">${p.r} rakʿât</span></button>`).join('')}</div><button class="b" data-a="close">${L('Annuler', 'Cancel')}</button></div>`); },
   close() { $('#dlg').close(); },
   start(v) { const [p, m] = v.split(','); if ($('#dlg').open) $('#dlg').close(); startP(p, m); },
-  im() { if (IM.on) { IM.stop(); return render(true); } stop(); IM.unlock(); IM.on = true; render(true); IM.run(); },
-  resume() { IM.on = S.sess.m === 'i'; if (IM.on) { stop(); IM.unlock(); } autoOn = S.sess.m === 'f' && S.auto; go('guide'); },
+  im() { if (IM.on) { IM.stop(); IM.show(''); return IM.btn(); } stop(); IM.unlock(); IM.on = true; IM.btn(); IM.run(); },
+  il(v) { if (!IM.on) IM.unlock(); IM.on = true; IM.btn(); IM.jump(+v); },
+  irep() { IM.rep = !IM.rep; const b = $('#lrep'); b.classList.toggle('rp', IM.rep); b.setAttribute('aria-pressed', IM.rep); toast(IM.rep ? L('Cette partie se répète', 'This part repeats') : L('Répétition arrêtée', 'Repeat off')); },
+  irate() { const o = [.75, 1, 1.25]; S.rate = o[(o.indexOf(S.rate) + 1) % 3]; save(); IM.el.defaultPlaybackRate = IM.el.playbackRate = S.rate; $('#lrt').textContent = S.rate + '×'; },
+  resume() { S.sess.ready = 0; IM.on = S.sess.m === 'i'; if (IM.on) { stop(); IM.unlock(); } autoOn = S.sess.m === 'f' && S.auto; go('guide'); },
   quit() { const p = S.sess.p; if (S.sess.i === 0) S.sess = null; save(); location.replace('#priere-' + p); },
-  gn() { const g = S.sess; if (!g) return; const n = steps(P.find(x => x.id === g.p).r, g.sc).length; stop();
+  gn() { const g = S.sess; if (!g) return; if (g.m === 'i') return IM.part(1); const n = steps(P.find(x => x.id === g.p).r, g.sc).length; stop();
     if (g.i < n - 1) { g.i++; save(); render(); autoStep(); } else { S.done++; S.sess = null; save(); navigator.vibrate?.([30, 60, 30]); location.replace('#termine-' + g.p); } },
-  gp() { if (S.sess.i) { S.sess.i--; save(); stop(); render(); autoStep(); } },
+  gp() { if (S.sess?.m === 'i') return IM.part(-1); if (S.sess.i) { S.sess.i--; save(); stop(); render(); autoStep(); } },
   auto() { autoOn = !autoOn; render(true); autoStep(); },
   chg() { dlg(`<div class="g18"><h2>${L('Choisir une sourate', 'Choose a surah')}</h2><p class="dim sm">${L('Pour cette rakʿa seulement. Le choix par défaut se règle dans la bibliothèque.', 'For this rakʿa only. The default is set in the library.')}</p><div class="list">${SHORT.map(s => `<button data-a="ov" data-v="${s}"><b style="flex:1;font-weight:600">${SNAME[s]}</b><span class="dim sm">${QURAN[s].v.length} ${L('versets', 'verses')}</span></button>`).join('')}</div></div>`); },
   ov(v) { const g = S.sess, s = steps(P.find(x => x.id === g.p).r, g.sc)[g.i]; g.ov[s.r] = +v; save(); $('#dlg').close(); stop(); render(); },
