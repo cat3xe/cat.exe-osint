@@ -87,7 +87,7 @@ const D = {
   jalsa: ['رَبِّ اغْفِرْ لِي، رَبِّ اغْفِرْ لِي', 'Rabbi ghfir lî, Rabbi ghfir lî', ['Seigneur, pardonne-moi. Seigneur, pardonne-moi.', 'My Lord, forgive me. My Lord, forgive me.'], 'Abû Dâwûd 874'],
   tashahhud: ['التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ', 'At-tahiyyâtu li-Llâhi wa s-salawâtu wa t-tayyibât. As-salâmu ʿalayka ayyuhâ n-nabiyyu wa rahmatu Llâhi wa barakâtuh. As-salâmu ʿalaynâ wa ʿalâ ʿibâdi Llâhi s-sâlihîn. Ash-hadu an lâ ilâha illâ Llâh, wa ash-hadu anna Muhammadan ʿabduhu wa rasûluh', ['Les salutations sont pour Allah, ainsi que les prières et les bonnes choses. Que la paix soit sur toi, ô Prophète, ainsi que la miséricorde d’Allah et Ses bénédictions. Que la paix soit sur nous et sur les serviteurs vertueux d’Allah. J’atteste qu’il n’y a de divinité qu’Allah et j’atteste que Muhammad est Son serviteur et Son messager.', 'All greetings, prayers and good things are for Allah. Peace be upon you, O Prophet, and the mercy of Allah and His blessings. Peace be upon us and upon the righteous servants of Allah. I bear witness that there is no god but Allah, and I bear witness that Muhammad is His servant and messenger.'], 'Bukhârî 831, Muslim 402 (Ibn Masʿûd)'],
   ibrahim: ['اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ', 'Allâhumma salli ʿalâ Muhammadin wa ʿalâ âli Muhammad, kamâ sallayta ʿalâ Ibrâhîma wa ʿalâ âli Ibrâhîm, innaka Hamîdun Majîd. Allâhumma bârik ʿalâ Muhammadin wa ʿalâ âli Muhammad, kamâ bârakta ʿalâ Ibrâhîma wa ʿalâ âli Ibrâhîm, innaka Hamîdun Majîd', ['Ô Allah, prie sur Muhammad et sur la famille de Muhammad, comme Tu as prié sur Ibrahim et sur la famille d’Ibrahim. Tu es certes digne de louange et de gloire. Ô Allah, bénis Muhammad et la famille de Muhammad, comme Tu as béni Ibrahim et la famille d’Ibrahim. Tu es certes digne de louange et de gloire.', 'O Allah, send prayers upon Muhammad and the family of Muhammad, as You sent prayers upon Ibrahim and the family of Ibrahim. You are Praiseworthy, Glorious. O Allah, bless Muhammad and the family of Muhammad, as You blessed Ibrahim and the family of Ibrahim. You are Praiseworthy, Glorious.'], 'Bukhârî 3370'],
-  refuge: ['اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ جَهَنَّمَ، وَمِنْ عَذَابِ الْقَبْرِ، وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ، وَمِنْ شَرِّ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ', 'Allâhumma innî aʿûdhu bika min ʿadhâbi jahannam, wa min ʿadhâbi l-qabr, wa min fitnati l-mahyâ wa l-mamât, wa min sharri fitnati l-masîhi d-dajjâl', ['Ô Allah, je cherche refuge auprès de Toi contre le châtiment de l’Enfer, contre le châtiment de la tombe, contre l’épreuve de la vie et de la mort, et contre le mal de l’épreuve du faux Messie.', 'O Allah, I seek refuge in You from the punishment of Hell, from the punishment of the grave, from the trials of life and death, and from the evil of the trial of the False Messiah.'], 'Muslim 588'],
+  refuge: ['اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، وَمِنْ عَذَابِ جَهَنَّمَ، وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ، وَمِنْ شَرِّ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ', 'Allâhumma innî aʿûdhu bika min ʿadhâbi l-qabr, wa min ʿadhâbi jahannam, wa min fitnati l-mahyâ wa l-mamât, wa min sharri fitnati l-masîhi d-dajjâl', ['Ô Allah, je cherche refuge auprès de Toi contre le châtiment de la tombe, contre le châtiment de l’Enfer, contre l’épreuve de la vie et de la mort, et contre le mal de l’épreuve du faux Messie.', 'O Allah, I seek refuge in You from the punishment of the grave, from the punishment of Hell, from the trials of life and death, and from the evil of the trial of the False Messiah.'], 'Bukhârî 1377, Muslim 588'],
   salam: ['السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ', 'As-salâmu ʿalaykum wa rahmatu Llâh', ['Que la paix et la miséricorde d’Allah soient sur vous.', 'Peace and the mercy of Allah be upon you.'], 'Abû Dâwûd 996'],
   bismillah: ['بِسْمِ اللَّهِ', 'Bismi Llâh', ['Au nom d’Allah.', 'In the name of Allah.'], 'Abû Dâwûd 101'],
   wudu: ['أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ', 'Ash-hadu an lâ ilâha illâ Llâhu wahdahu lâ sharîka lah, wa ash-hadu anna Muhammadan ʿabduhu wa rasûluh', ['J’atteste qu’il n’y a de divinité qu’Allah, Seul, sans associé, et j’atteste que Muhammad est Son serviteur et Son messager.', 'I bear witness that there is no god but Allah alone, without partner, and I bear witness that Muhammad is His servant and messenger.'], 'Muslim 234'],
@@ -292,6 +292,9 @@ const jamLeft = (d, i, z) => { const j = toMin(d.j[i]); return j != null && j * 
 const dur = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${pad(m)} min` : m ? `${m} min ${pad(Math.floor(s % 60))} s` : `${Math.floor(s)} s`; };
 
 /* ───────── Audio ───────── */
+/* Invocations : Hamad ad-Durayhim, Hisn al-Muslim (hisnmuslim.com). [fichier, début, fin] en secondes :
+   le début saute l'annonce du titre (« Invocation du rukûʿ, dire : ») pour ne garder que la récitation. */
+const HISN = { takbir: [241], bismillah: [12, 5.5, 7], wudu: [13, 7.35], istiftah: [28, .6], ruku: [33, 5.3, 7.65], rafa: [38, 5.42, 7.75], hamd: [39, .3, 3], sujud: [41, 4.85, 7.35], jalsa: [48, 7.05, 11.2], tashahhud: [52, 6.9], ibrahim: [53, 9.3], refuge: [55, 8.65] };
 let MAN = {}, own = {}; // MAN : audio/index.json ; own : fichiers importés par l'utilisateur (IndexedDB)
 const au = new Audio(); au.preload = 'auto';
 const A = { id: null, q: [], i: 0, err: false };
@@ -299,28 +302,38 @@ const p3 = n => String(n).padStart(3, '0');
 const srcs = id => {
   if (id[0] === 'q') { const s = +id.slice(1), u = (a, b) => `https://everyayah.com/data/${S.reciter}/${p3(a)}${p3(b)}.mp3`; return [...(s === 1 ? [] : [u(1, 1)]), ...QURAN[s].v.map((_, i) => u(s, i + 1))]; }
   if (own[id]) return [own[id]];
-  return MAN[id] ? [/^https:/.test(MAN[id]) ? MAN[id] : 'audio/' + MAN[id]] : null;
+  if (MAN[id]) return [/^https:/.test(MAN[id]) ? MAN[id] : 'audio/' + MAN[id]];
+  if (id === 'taawwudh') return [`https://everyayah.com/data/${S.reciter === 'Alafasy_128kbps' ? S.reciter : 'Husary_128kbps'}/audhubillah.mp3`];
+  return HISN[id] ? [{ u: `https://www.hisnmuslim.com/audio/ar/${HISN[id][0]}.mp3`, a: HISN[id][1] || 0, b: HISN[id][2] }] : null;
 };
-const load = () => { au.src = A.q[A.i]; au.defaultPlaybackRate = au.playbackRate = S.rate; au.play().catch(e => { if (e.name === 'NotAllowedError') sync(); }); };
+const seg_ = () => { const q = A.q[A.i]; return q && q.u ? q : { u: q, a: 0 }; }; // extrait en cours
+const load = () => { const g = seg_(); A.cut = false; au.src = g.a || g.b ? `${g.u}#t=${g.a}` : g.u; au.defaultPlaybackRate = au.playbackRate = S.rate; au.play().catch(e => { if (e.name === 'NotAllowedError') sync(); }); };
 function play(id, restart) {
   if (A.id === id && !restart && !A.err && A.q.length) { au.paused ? au.play().catch(() => {}) : au.pause(); return; }
   const q = srcs(id); if (!q) return; Object.assign(A, { id, q, i: 0, err: false }); load(); sync();
 }
-const stop = () => { au.pause(); A.id = null; A.q = []; sync(); };
+const stopAudio = () => { au.pause(); A.id = null; A.q = []; sync(); };
+const stop = () => { TTS.stop(); stopAudio(); };
+au.onloadedmetadata = () => { const g = seg_(); if (g.a && Math.abs(au.currentTime - g.a) > .3) au.currentTime = g.a; };
+setInterval(() => { const g = seg_(); if (g.b && !au.paused && !A.cut && au.currentTime >= g.b) { A.cut = true; au.pause(); au.onended(); } }, 40); // fin d'extrait
 au.onended = () => { if (A.i < A.q.length - 1) { A.i++; load(); } else { A.i = 0; if (S.loop) load(); else { A.q = []; } } sync(); };
 au.onplay = au.onpause = au.onplaying = () => sync(); au.ontimeupdate = () => sync();
 au.onerror = () => { if (A.id) { A.err = true; sync(); } };
 function sync() {
   document.querySelectorAll('[data-p]').forEach(e => {
     const me = e.dataset.p === A.id, on = me && A.q.length && !au.paused && !A.err, b = e.querySelector('.pl'); if (!b) return;
-    const lb = on ? 'pause' : 'play', tx = on ? 'Pause' : me && A.q.length && au.currentTime > 0 && !A.err ? L('Reprendre', 'Resume') : L('Écouter', 'Listen');
+    const lb = on ? 'pause' : 'play', tx = on ? 'Pause' : me && A.q.length && au.currentTime > seg_().a + .05 && !A.err ? L('Reprendre', 'Resume') : L('Écouter', 'Listen');
     if (b.dataset.s !== lb + tx) { b.dataset.s = lb + tx; b.innerHTML = ic(lb) + tx; }
-    e.querySelector('.bar i').style.width = me && A.q.length && au.duration ? 100 * (A.i + au.currentTime / au.duration) / A.q.length + '%' : 0;
+    e.querySelector('.bar i').style.width = me && A.q.length && au.duration ? Math.max(0, 100 * (A.i + (au.currentTime - seg_().a) / ((seg_().b || au.duration) - seg_().a)) / A.q.length) + '%' : 0;
     e.querySelector('.er').hidden = !(me && A.err);
   });
   document.querySelectorAll('[data-vs]').forEach(e => { const s = e.dataset.vs, me = A.id === 'q' + s && A.q.length && !A.err; e.querySelectorAll('[data-v]').forEach(v => v.classList.toggle('on', me && +v.dataset.v === A.i + (s === '1' ? 1 : 0))); });
 }
-const player = id => srcs(id) ? `<div class="player" data-p="${id}"><div class="row"><button class="pl" data-a="play" data-v="${id}">${ic('play')}${L('Écouter', 'Listen')}</button>
+const TTS = { get v() { return window.speechSynthesis?.getVoices().find(v => /^ar\b/i.test(v.lang)); },
+  say(id) { const y = speechSynthesis; if (y.speaking) return y.cancel(); const u = new SpeechSynthesisUtterance(D[id][0]); u.voice = this.v; u.lang = this.v.lang; u.rate = .8 * S.rate; u.onend = () => { if (S.loop && TTS.on) TTS.say(id); }; TTS.on = true; stopAudio(); y.speak(u); },
+  stop() { this.on = false; window.speechSynthesis?.cancel(); } };
+const tts = id => `<div class="player"><div class="row"><button class="pl" data-a="tts" data-v="${id}">${ic('play')}${L('Écouter', 'Listen')}</button><button class="tb" data-a="addAudio" data-v="${id}" aria-label="${L('Ajouter un enregistrement', 'Add a recording')}">${ic('add')}</button></div><p class="sm dim">${L('Voix de synthèse de ton appareil, pas un récitateur. Tu peux ajouter un enregistrement avec +.', 'Your device’s synthetic voice, not a reciter. You can add a recording with +.')}</p></div>`;
+const player = id => !srcs(id) && TTS.v ? tts(id) : srcs(id) ? `<div class="player" data-p="${id}"><div class="row"><button class="pl" data-a="play" data-v="${id}">${ic('play')}${L('Écouter', 'Listen')}</button>
 <button class="tb" data-a="replay" data-v="${id}" aria-label="${L('Réécouter depuis le début', 'Replay from start')}">${ic('re')}</button><button class="tb" data-a="loop" aria-pressed="${S.loop}" aria-label="${L('Répéter en boucle', 'Repeat')}">${ic('loop')}</button></div><div class="row">${[.75, 1, 1.25].map(r => `<button class="tb" style="flex:1" data-a="rate" data-v="${r}" aria-pressed="${S.rate === r}" aria-label="${L('Vitesse', 'Speed')} ${r}">${r}×</button>`).join('')}</div><div class="bar"><i></i></div><p class="er bad sm" hidden>${L('Audio injoignable. Vérifie ta connexion puis réessaie.', 'Audio unreachable. Check your connection and try again.')}</p></div>`
   : `<div class="player"><div class="row"><span class="grow sm dim" style="padding-left:6px">${L('Audio à ajouter : aucun enregistrement disponible.', 'Audio to be added: no recording available.')}</span><button class="b s" data-a="addAudio" data-v="${id}">${ic('add')}${L('Ajouter', 'Add')}</button></div></div>`;
 const idb = fn => new Promise((ok, ko) => { const o = indexedDB.open('salah-guide', 1); o.onupgradeneeded = () => o.result.createObjectStore('audio'); o.onerror = ko; o.onsuccess = () => { const t = o.result.transaction('audio', 'readwrite'), r = fn(t.objectStore('audio')); t.oncomplete = () => ok(r.result); t.onerror = ko; }; });
@@ -514,7 +527,7 @@ V.sources = () => `${top_(L('Sources et écoles juridiques', 'Sources and school
 <div class="g12"><h2>${L('Mon école', 'My school')}</h2>${sel('school', L('Sert à adapter le guide et à mettre en avant la position correspondante', 'Used to adapt the guide and highlight the matching position'), [['', L('Non précisée', 'Not specified')], ...Object.entries(SCH)], S.school)}<p class="sm dim">${L('Les quatre écoles sont reconnues. Une différence entre elles n’est pas une erreur.', 'All four schools are recognised. A difference between them is not a mistake.')}</p></div>
 <div class="g8">${Object.keys(DIV).map(k => divs(k).replace(/<summary>.*?<\/summary>/, `<summary>${T(k === 'wudu' ? LES[0].t : (K[k === 'tashahhud' ? 'tash' : k] || {}).t)}</summary>`)).join('')}</div>
 <div class="g12"><h2>${L('Textes', 'Texts')}</h2><dl><div><dt>${L('Coran', 'Qurʾan')}</dt><dd>${L('Texte uthmani, lecture Hafs. Traduction française de Muhammad Hamidullah.', 'Uthmani script, Hafs reading. English translation: Saheeh International.')}</dd></div>${Object.entries(D).map(([k, d]) => `<div><dt>${d[1].split(/[.,]/)[0]}</dt><dd>${d[3]}</dd></div>`).join('')}<div><dt>${L('Sourate dans les deux premières rakʿât seulement', 'Surah only in the first two rakʿât')}</dt><dd>Bukhârî 776</dd></div></dl></div>
-<div class="g12"><h2>${L('Services', 'Services')}</h2><dl><div><dt>${L('Horaires des mosquées', 'Mosque times')}</dt><dd><a href="https://mawaqit.net" target="_blank" rel="noopener">Mawaqit</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></dd></div><div><dt>${L('Récitations du Coran', 'Qurʾan recitations')}</dt><dd><a href="https://everyayah.com" target="_blank" rel="noopener">EveryAyah</a></dd></div><div><dt>${L('Horaires calculés', 'Calculated times')}</dt><dd>adhan-js</dd></div></dl></div>`;
+<div class="g12"><h2>${L('Services', 'Services')}</h2><dl><div><dt>${L('Horaires des mosquées', 'Mosque times')}</dt><dd><a href="https://mawaqit.net" target="_blank" rel="noopener">Mawaqit</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></dd></div><div><dt>${L('Récitations du Coran', 'Qurʾan recitations')}</dt><dd><a href="https://everyayah.com" target="_blank" rel="noopener">EveryAyah</a></dd></div><div><dt>${L('Invocations', 'Supplications')}</dt><dd>${L('Voix de Hamad ad-Durayhim,', 'Voice of Hamad ad-Durayhim,')} <a href="https://www.hisnmuslim.com" target="_blank" rel="noopener">Hisn al-Muslim</a></dd></div><div><dt>${L('Horaires calculés', 'Calculated times')}</dt><dd>adhan-js</dd></div></dl></div>`;
 
 /* ───────── Navigation et actions ───────── */
 const NAV = [['accueil', 'home', ['Accueil', 'Home']], ['prieres', 'pray', ['Prières', 'Prayers']], ['apprendre', 'book', ['Apprendre', 'Learn']], ['qibla', 'comp', 'Qibla'], ['profil', 'user', ['Profil', 'Profile']]];
@@ -556,7 +569,7 @@ const dlg = h => { const d = $('#dlg'); d.innerHTML = h; if (!d.open) d.showModa
 const startP = (p, m) => { S.sess = { p, m, i: 0, sc: S.school, ov: {} }; autoOn = m === 'f' && S.auto; save(); go('guide'); };
 const ACT = {
   back() { trail > 0 ? history.back() : go(UP[route().p] || 'accueil'); trail = Math.max(-1, trail - 2); },
-  go, play: id => play(id), replay: id => play(id, true),
+  go, tts(id) { speechSynthesis.speaking ? TTS.stop() : TTS.say(id); }, play: id => { TTS.stop(); play(id); }, replay: id => play(id, true),
   loop() { S.loop = !S.loop; save(); document.querySelectorAll('[data-a=loop]').forEach(b => b.setAttribute('aria-pressed', S.loop)); },
   rate(v) { S.rate = +v; au.defaultPlaybackRate = au.playbackRate = S.rate; save(); document.querySelectorAll('[data-a=rate]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === S.rate)); },
   addAudio(id) { const f = $('#file'); f.value = ''; f.onchange = async () => { const b = f.files[0]; if (!b) return; if (b.size > 2e7) return toast(L('Fichier trop lourd (20 Mo maximum).', 'File too large (20 MB maximum).')); if (!b.type.startsWith('audio/')) return toast(L('Ce fichier n’est pas un audio.', 'This file is not audio.')); own[id] = URL.createObjectURL(b); let ok = true; try { await idb(s => s.put(b, id)); } catch { ok = false; } render(true); toast(ok ? L('Audio ajouté sur cet appareil.', 'Audio added on this device.') : L('Audio ajouté pour cette visite seulement.', 'Audio added for this visit only.')); }; f.click(); },
@@ -642,4 +655,5 @@ render(); if (route().p === 'guide') wakeOn(); refreshMosque();
   try { const ks = await idb(s => s.getAllKeys()); for (const k of ks) own[k] = URL.createObjectURL(await idb(s => s.get(k))); } catch {}
   if (Object.keys(MAN).length + Object.keys(own).length) render(true);
 })();
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { if (['guide', 'cours'].includes(route().p) && au.paused) render(true); };
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
