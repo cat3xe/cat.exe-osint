@@ -3,13 +3,13 @@
 const METH = { UOIF: 'Musulmans de France (12°)', Paris: 'Grande Mosquée de Paris (18°)', MuslimWorldLeague: 'Muslim World League', Egyptian: 'Egyptian General Authority', UmmAlQura: 'Umm al-Qura', NorthAmerica: 'ISNA', Karachi: 'Karachi', Turkey: 'Diyanet (Turquie)', MoonsightingCommittee: 'Moonsighting Committee', Dubai: 'Dubai', Qatar: 'Qatar', Kuwait: 'Kuwait', Singapore: 'Singapour' };
 const RECS = { alafasy: 'Mishary Rashid Alafasy', husary: ['Mahmoud Khalil Al-Husary (plus lent)', 'Mahmoud Khalil Al-Husary (slower)'] };
 const DEF = { lang: 'fr', theme: 'dark', arS: 1, frS: 1, rate: 1, loop: false, reciter: 'alafasy', mosque: null, mode: 'mosque', loc: null, mset: false,
-  method: 'UOIF', school: '', surah: 112, fav: [], known: [], lessons: [], done: 0, auto: false, pace: 1, gap: .7, sync: 1, surah2: 0, sess: null,
+  method: 'UOIF', school: '', surah: 112, fav: [], known: [], lessons: [], les15: false, done: 0, auto: false, pace: 1, gap: .7, sync: 1, surah2: 0, sess: null,
   n: { on: false, next: true, before: true, min: 10, learn: false, at: '19:00' } };
 // Données locales relues avec méfiance : type inattendu = valeur par défaut.
 const clean = o => {
   for (const k in DEF) if (DEF[k] !== null && (typeof o[k] !== typeof DEF[k] || Array.isArray(DEF[k]) !== Array.isArray(o[k]))) o[k] = structuredClone(DEF[k]);
   const num = (k, a, b) => { if (!(o[k] >= a && o[k] <= b)) o[k] = DEF[k]; }; num('arS', .8, 1.6); num('frS', .85, 1.5); num('rate', .75, 1.25); num('gap', .45, 1.1); num('sync', 0, 1); if (o.surah2 && (!QURAN[o.surah2] || o.surah2 === 1)) o.surah2 = 0;
-  if (!QURAN[o.surah] || o.surah === 1) o.surah = 112; o.fav = o.fav.filter(x => QURAN[x]); o.known = o.known.filter(x => QURAN[x]); o.lessons = o.lessons.filter(x => Number.isInteger(x) && x >= 0 && x < 14);
+  if (!QURAN[o.surah] || o.surah === 1) o.surah = 112; o.fav = o.fav.filter(x => QURAN[x]); o.known = o.known.filter(x => QURAN[x]); if (!o.les15) { o.lessons = o.lessons.map(x => x >= 3 ? x + 1 : x); o.les15 = true; } o.lessons = o.lessons.filter(x => Number.isInteger(x) && x >= 0 && x < 15);
   if (o.loc && !(isFinite(o.loc.lat) && isFinite(o.loc.lon))) o.loc = null; if (o.mosque && !(o.mosque.days && o.mosque.name)) o.mosque = null;
   if (o.sess && !(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].includes(o.sess.p) && Number.isInteger(o.sess.i))) o.sess = null;
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(o.n.at)) o.n.at = DEF.n.at; return o;
@@ -38,29 +38,38 @@ const HAND = (x, m = 1) => `<g transform="translate(${x} 0) scale(${m} 1)">` + s
 const G_ = 'var(--gold)', B_ = 'var(--up)';
 const drops = a => a.map(([x, y]) => `<path d="M${x} ${y}s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z" fill="${G_}"/>`).join('');
 const FIG = {
-  stand: ROBE + hd(100, 30) + st('M80 62 88 82 112 79M120 62 112 84 92 86', 4, B_),
-  takbir: ROBE + st('M84 58 62 76 70 38M116 58 138 76 130 38', 10) + hd(100, 30),
-  side: ROBE + hd(100, 30) + st('M85 66 82 108M115 66 118 108', 4, B_),
-  ruku: st('M124 138V84', 22) + st('M120 80H72', 27) + hd(46, 79) + st('M76 84 88 108 116 112', 14, B_) + st('M76 84 88 108 116 112', 8),
-  sujud: st('M108 135H152', 13) + st('M121 98 114 130', 21) + st('M118 94 78 114', 27) + hd(52, 129) + st('M80 118 88 130 64 138', 14, B_) + st('M80 118 88 130 64 138', 8),
-  sit: SIT + st('M122 78 114 104 94 114', 13, B_) + st('M122 78 114 104 94 114', 8),
-  tash: SIT + st('M122 78 114 104 94 114', 13, B_) + st('M122 78 114 104 94 114', 8) + st('M92 113 78 108', 4, G_),
-  salamR: BACK + hd(102, 42) + st('M114 42H119', 6) + st('M134 42H164M154 32 164 42 154 52', 4, G_),
-  salamL: BACK + hd(98, 42) + st('M86 42H81', 6) + st('M66 42H36M46 32 36 42 46 52', 4, G_),
-  heart: st('M100 124S52 96 52 62a24 24 0 0 1 48-8 24 24 0 0 1 48 8c0 34-48 62-48 62z', 6) + st('M84 72 97 86 120 60', 6, G_),
   bism: `<text x="100" y="92" text-anchor="middle" font-family="Amiri Quran" font-size="44" fill="currentColor">بِسْمِ اللَّهِ</text>`,
-  hands: HAND(66, 1) + HAND(140, -1) + drops([[103, 14], [92, 36], [114, 36]]),
-  mouth: FACE + st('M88 104C94 109 106 109 112 104', 9, G_) + drops([[30, 90], [44, 106]]),
-  nose: FACE + st('M88 106C94 110 106 110 112 106', 4) + st('M100 62 94 88H106', 8, G_) + drops([[30, 74], [44, 90]]),
-  face: '<path d="M70 78C70 40 82 26 100 26S130 40 130 78 114 128 100 128 70 116 70 78Z" fill="var(--gold)" opacity=".45"/>' + FACE + drops([[30, 50], [166, 50], [166, 88]]),
-  arm: st('M36 116H112L160 66', 24) + st('M36 116H112', 10, G_) + st('M112 116 156 70', 10, G_) + drops([[60, 62], [82, 48], [100, 66]]),
-  head: FACE + st('M73 58C76 38 86 28 100 28S124 38 127 58', 13, G_) + drops([[48, 18], [152, 18]]),
-  ear: FACE + st('M67 70C56 64 57 90 69 89M133 70C144 64 143 90 131 89', 10, G_),
-  foot: st('M118 34V108L62 128', 30) + st('M118 92V108L62 128', 12, G_) + drops([[54, 60], [72, 76], [84, 48]]),
   end: `<text x="100" y="92" text-anchor="middle" font-family="Amiri Quran" font-size="46" fill="currentColor">أَشْهَدُ</text>`,
 };
-const RUG = `<path d="M24 151H176" stroke="${G_}" stroke-width="3"/>`;
-const fig = (n, alt) => `<div class="fig"><svg viewBox="0 0 200 158" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${esc(alt || '')}">${FIG[n]}${'stand takbir side ruku sujud sit tash salamR salamL'.includes(n) ? RUG : ''}</svg></div>`;
+/* Personnage modélisé dans Blender (blender/), toujours le même. img/<position>.webp : image fixe ; img/m-<de>-<vers>.webp : planche du mouvement (5 images par ligne). */
+const SHEET = { 'side-takbir': 10, 'takbir-stand': 10, 'stand-ruku': 14, 'ruku-side': 14, 'side-sujud': 22, 'sujud-sit': 14, 'sujud-stand': 22, 'sit-tash': 6, 'tash-stand': 20, 'tash-salamR': 10, 'salamR-salamL': 14 };
+const INTO = { takbir: 'side-takbir', stand: 'takbir-stand', ruku: 'stand-ruku', side: 'ruku-side', sujud: 'side-sujud', sit: 'sujud-sit', tash: 'sit-tash', salamR: 'tash-salamR', salamL: 'salamR-salamL' };
+const moveOf = (a, b) => a === b ? '' : a === 'sujud' && b === 'tash' ? 'sujud-sit,sit-tash' : SHEET[a + '-' + b] ? a + '-' + b : SHEET[b + '-' + a] ? '~' + b + '-' + a : INTO[b] || ''; // « ~ » : planche jouée à l'envers
+const fig = (n, alt, from) => {
+  if (FIG[n]) return `<div class="fig"><svg viewBox="0 0 200 158" role="img" aria-label="${esc(alt || '')}">${FIG[n]}</svg></div>`;
+  const m = from ? moveOf(from, n) : INTO[n] || '', im = `<img src="img/${n}.webp" width="640" height="506" alt="${esc(alt || '')}" loading="lazy">`;
+  return m ? `<button class="fig" data-a="mv" data-mv="${m}" aria-label="${esc(alt || '')}. ${L('Revoir le mouvement', 'Replay the movement')}">${im}<canvas width="480" height="379" aria-hidden="true"></canvas></button>` : `<div class="fig">${im}</div>`;
+};
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const sheet = n => { const i = new Image(); i.src = `img/m-${n}.webp`; return i.decode().then(() => i); };
+const preMv = m => { if (m && !calm.matches) m.split(',').forEach(x => { new Image().src = `img/m-${x.replace('~', '')}.webp`; }); };
+async function mv(el, loop) { // joue le mouvement, puis laisse l'image fixe de la position atteinte
+  if (!el?.dataset.mv || calm.matches) return; const t = el.t_ = (el.t_ || 0) + 1, c = el.querySelector('canvas'), x = c.getContext('2d'), ok = () => el.isConnected && el.t_ === t;
+  try {
+    const parts = el.dataset.mv.split(','), im = await Promise.all(parts.map(p => sheet(p.replace('~', ''))));
+    do {
+      for (let k = 0; k < parts.length; k++) {
+        const back = parts[k][0] === '~', n = SHEET[parts[k].replace('~', '')], t0 = performance.now(); let was = -1;
+        for (;;) {
+          if (!ok()) return; const i = Math.floor((performance.now() - t0) / 75); if (i >= n) break;
+          if (i !== was) { was = i; const f = back ? n - 1 - i : i; x.clearRect(0, 0, 480, 379); x.drawImage(im[k], f % 5 * 480, Math.floor(f / 5) * 379, 480, 379, 0, 0, 480, 379); el.classList.add('mv'); }
+          await new Promise(requestAnimationFrame);
+        }
+      }
+      el.classList.remove('mv'); if (loop) await new Promise(q => setTimeout(q, 1800));
+    } while (loop && ok());
+  } catch { el.classList.remove('mv'); } // planche injoignable : l'image fixe reste affichée
+}
 
 /* ───────── Contenu religieux ───────── */
 const SNAME = { 1: 'Al-Fâtiha', 112: 'Al-Ikhlâs', 113: 'Al-Falaq', 114: 'An-Nâs', 108: 'Al-Kawthar', 103: 'Al-ʿAsr', 110: 'An-Nasr', 109: 'Al-Kâfirûn' };
@@ -77,6 +86,9 @@ const TL = {
 };
 // Invocations : arabe, translittération, traduction [fr,en], source
 const D = {
+  nawm: ['الصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ', 'As-salâtu khayrun mina n-nawm', ['La prière est meilleure que le sommeil.', 'Prayer is better than sleep.'], 'Abû Dâwûd 500'],
+  hawla: ['لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', 'Lâ hawla wa lâ quwwata illâ bi-Llâh', ['Il n’y a de force ni de puissance que par Allah.', 'There is no might nor power except through Allah.'], 'Bukhârî 613, Muslim 385'],
+  adhandua: ['اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ', 'Allâhumma Rabba hâdhihi d-daʿwati t-tâmma, wa s-salâti l-qâʾima, âti Muhammadani l-wasîlata wa l-fadîla, wa bʿath-hu maqâman mahmûdani lladhî waʿadtah', ['Ô Allah, Seigneur de cet appel parfait et de la prière qui s’accomplit, accorde à Muhammad la place élevée et le mérite, et ressuscite-le à la station louée que Tu lui as promise.', 'O Allah, Lord of this perfect call and of the prayer being established, grant Muhammad the high station and merit, and raise him to the praised position You promised him.'], 'Bukhârî 614'],
   takbir: ['اللَّهُ أَكْبَرُ', 'Allâhu Akbar', ['Allah est le Plus Grand.', 'Allah is the Greatest.'], 'Bukhârî 789, Muslim 392'],
   istiftah: ['سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلَا إِلَهَ غَيْرُكَ', 'Subhânaka Llâhumma wa bi-hamdik, wa tabâraka smuk, wa taʿâlâ jadduk, wa lâ ilâha ghayruk', ['Gloire et louange à Toi, ô Allah. Que Ton nom soit béni, que Ta majesté soit élevée ; il n’y a pas d’autre divinité que Toi.', 'Glory and praise be to You, O Allah. Blessed is Your name, exalted is Your majesty; there is no god but You.'], 'Abû Dâwûd 775, Tirmidhî 242'],
   taawwudh: ['أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ', 'Aʿûdhu bi-Llâhi mina sh-shaytâni r-rajîm', ['Je cherche protection auprès d’Allah contre Satan le banni.', 'I seek refuge in Allah from Satan the outcast.'], 'Coran 16:98'],
@@ -96,6 +108,7 @@ const D = {
 const SCH = { hanafi: 'Hanafi', maliki: 'Maliki', shafii: 'Shafiʿi', hanbali: 'Hanbali' };
 // Divergences reconnues : [hanafi, maliki, shafii, hanbali], résumé de la position courante de chaque école
 const DIV = {
+  adhan: [['Adhân en 15 phrases. L’iqâma en compte 17 : les mêmes, plus « Qad qâmati s-salâh » deux fois.', 'Adhân of 15 phrases. The iqâma has 17: the same ones, plus “Qad qâmati s-salâh” twice.'], ['Adhân en 17 phrases : deux takbîr au début, et les deux attestations dites à voix plus basse puis reprises à voix haute (tarjîʿ). Iqâma en 10 phrases, « Qad qâmati s-salâh » une seule fois.', 'Adhân of 17 phrases: two takbîr at the start, and the two testimonies said in a lower voice, then repeated aloud (tarjîʿ). Iqâma of 10 phrases, “Qad qâmati s-salâh” only once.'], ['Adhân en 19 phrases : quatre takbîr au début, avec le tarjîʿ. Iqâma en 11 phrases.', 'Adhân of 19 phrases: four takbîr at the start, with the tarjîʿ. Iqâma of 11 phrases.'], ['Adhân en 15 phrases, iqâma en 11 phrases.', 'Adhân of 15 phrases, iqâma of 11 phrases.']],
   takbir: [['Les hommes lèvent les mains vers les oreilles, puis les posent sous le nombril.', 'Men raise the hands to the ears, then fold them below the navel.'], ['Mains levées vers les épaules. Bras le long du corps ou mains posées sous la poitrine : les deux sont rapportés.', 'Hands raised to the shoulders. Arms at the sides or folded below the chest: both are reported.'], ['Mains levées vers les épaules, puis posées sous la poitrine, au-dessus du nombril.', 'Hands raised to the shoulders, then folded below the chest, above the navel.'], ['Mains levées vers les épaules ou les oreilles, puis posées ; plusieurs emplacements sont rapportés.', 'Hands raised to the shoulders or ears, then folded; several placements are reported.']],
   istiftah: [['Sunna, avec cette formule.', 'Sunnah, with this wording.'], ['Pas pratiquée dans la prière obligatoire selon l’avis connu.', 'Not practised in the obligatory prayer according to the known view.'], ['Sunna ; la formule « Wajjahtu wajhiya… » est préférée.', 'Sunnah; the wording “Wajjahtu wajhiya…” is preferred.'], ['Sunna, avec cette formule.', 'Sunnah, with this wording.']],
   fatiha: [['Requise dans les deux premières rakʿât, sunna dans les suivantes. Basmala à voix basse. Derrière un imam, on écoute sans réciter.', 'Required in the first two rakʿât, sunnah in the others. Basmala said silently. Behind an imam, listen without reciting.'], ['Pilier pour l’imam et celui qui prie seul. Basmala et « Aʿûdhu… » non récités dans la prière obligatoire selon l’avis connu.', 'A pillar for the imam and the one praying alone. Basmala and “Aʿûdhu…” are not recited in obligatory prayers according to the known view.'], ['Pilier dans chaque rakʿa, même derrière un imam. La Basmala en fait partie et se dit à voix haute dans les prières à voix haute.', 'A pillar in every rakʿa, even behind an imam. The Basmala is part of it and is said aloud in audible prayers.'], ['Pilier pour l’imam et celui qui prie seul. Basmala à voix basse.', 'A pillar for the imam and the one praying alone. Basmala said silently.']],
@@ -160,10 +173,32 @@ const WUDU = [
   ['foot', ['Les pieds', 'The feet'], ['Lave le pied droit jusqu’à la cheville incluse, 3 fois, entre les orteils aussi. Puis le gauche.', 'Wash the right foot up to and including the ankle 3 times, between the toes too. Then the left.']],
   ['end', ['L’attestation de foi', 'The testimony of faith'], ['Une fois les ablutions terminées, il est recommandé de dire :', 'Once you have finished, it is recommended to say:'], 'wudu'],
 ];
+/* Appel à la prière : phrase [arabe, translittération, traduction], puis composition selon l'école (Abû Dâwûd 499 et 500, Muslim 379, Tirmidhî 192). */
+const CALL = {
+  tk: ['اللَّهُ أَكْبَرُ', 'Allâhu Akbar', ['Allah est le Plus Grand.', 'Allah is the Greatest.']],
+  s1: ['أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ', 'Ash-hadu an lâ ilâha illâ Llâh', ['J’atteste qu’il n’y a de divinité digne d’adoration qu’Allah.', 'I bear witness that none is worthy of worship but Allah.']],
+  s2: ['أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ', 'Ash-hadu anna Muhammadan rasûlu Llâh', ['J’atteste que Muhammad est le Messager d’Allah.', 'I bear witness that Muhammad is the Messenger of Allah.']],
+  h1: ['حَيَّ عَلَى الصَّلَاةِ', 'Hayya ʿalâ s-salâh', ['Venez à la prière.', 'Come to prayer.']],
+  h2: ['حَيَّ عَلَى الْفَلَاحِ', 'Hayya ʿalâ l-falâh', ['Venez au succès.', 'Come to success.']],
+  qd: ['قَدْ قَامَتِ الصَّلَاةُ', 'Qad qâmati s-salâh', ['La prière commence.', 'The prayer is beginning.']],
+  il: ['لَا إِلَهَ إِلَّا اللَّهُ', 'Lâ ilâha illâ Llâh', ['Il n’y a de divinité digne d’adoration qu’Allah.', 'None is worthy of worship but Allah.']],
+};
+// [phrase, nombre de fois, extraits de l'enregistrement, remarque]
+const adhanOf = sc => { const tj = sc === 'maliki' || sc === 'shafii', low = ['à voix plus basse', 'in a lower voice'], hi = tj && ['de nouveau, à voix haute', 'again, aloud'];
+  return [['tk', sc === 'maliki' ? 2 : 4, [0, 1]], ...(tj ? [['s1', 2, [], low], ['s2', 2, [], low]] : []), ['s1', 2, [2, 3], hi], ['s2', 2, [4, 5], hi], ['h1', 2, [6, 7]], ['h2', 2, [8, 9]], ['tk', 2, [10]], ['il', 1, [11]]]; };
+const iqamaOf = sc => { const n = sc === 'hanafi' ? 2 : 1; return [['tk', 2 * n], ['s1', n], ['s2', n], ['h1', n], ['h2', n], ['qd', sc === 'maliki' ? 1 : 2], ['tk', 2], ['il', 1]]; };
+const callList = l => `<div class="call">${l.map(([k, n, sg, nt]) => { const [ar, tl, tr] = CALL[k]; return `<div${sg ? ` data-sg="${sg}"` : ''}><span class="x num">${n}×</span><div class="g4" style="flex:1"><span class="ar" lang="ar">${ar}</span><span class="tl" lang="ar-Latn">${tl}</span><span class="sm dim">${T(tr)}${nt ? ` <i>(${T(nt)})</i>` : ''}</span></div>${sg?.length ? `<button class="ic" data-a="play" data-v="adhan.${sg[0]}" aria-label="${L('Écouter', 'Listen')} ${tl}">${ic('play')}</button>` : ''}</div>`; }).join('')}</div>`;
+const total = l => l.reduce((a, x) => a + x[1], 0);
+const adhanBody = () => { const a = adhanOf(S.school), q = iqamaOf(S.school), sc = S.school ? ` ${L('selon l’école', 'in the school:')} ${SCH[S.school]}` : ''; return `<section class="g12"><h2>${L('L’adhân', 'The adhân')}</h2><p class="sm dim">${total(a)} ${L('phrases', 'phrases')}${sc}. ${L('Appuie sur une phrase pour l’écouter, puis répète-la.', 'Tap a phrase to listen, then repeat it.')}</p>${player('adhan')}${callList(a)}<p class="sm dim">${L('L’enregistrement suit la version de Bilâl en 15 phrases (Abû Dâwûd 499).', 'The recording follows Bilâl’s 15-phrase version (Abû Dâwûd 499).')}</p></section>
+<section class="g12"><h2>${L('Au Fajr, on ajoute', 'At Fajr, we add')}</h2><p class="body">${L('Après « Hayya ʿalâ l-falâh », deux fois :', 'After “Hayya ʿalâ l-falâh”, twice:')}</p>${rec('nawm')}</section>
+<section class="g12"><h2>${L('Quand tu entends l’adhân', 'When you hear the adhân')}</h2><p class="body">${L('Redis chaque phrase après le muezzin (Bukhârî 611). Après « Hayya ʿalâ s-salâh » et « Hayya ʿalâ l-falâh », dis plutôt :', 'Repeat each phrase after the muezzin (Bukhârî 611). After “Hayya ʿalâ s-salâh” and “Hayya ʿalâ l-falâh”, say instead:')}</p>${rec('hawla')}<p class="body">${L('À la fin, prie sur le Prophète ﷺ (Muslim 384), puis dis :', 'At the end, send prayers on the Prophet ﷺ (Muslim 384), then say:')}</p>${rec('adhandua')}</section>
+<section class="g12"><h2>${L('L’iqâma', 'The iqâma')}</h2><p class="body">${L('C’est le second appel, plus rapide, juste avant de commencer la prière.', 'This is the second call, said faster, right before the prayer starts.')}</p><p class="sm dim">${total(q)} ${L('phrases', 'phrases')}${sc}.</p>${callList(q)}</section>
+<section class="g12"><h2>${L('Et si tu pries seul ?', 'What if you pray alone?')}</h2><p class="body">${L('Tu peux les dire toi-même, une fois l’heure de la prière entrée. Si tu ne les dis pas, ta prière reste valable. Pour une femme, l’iqâma n’est pas exigée ; les avis varient sur le fait de la dire.', 'You may say them yourself once the prayer time has begun. If you do not, your prayer is still valid. For a woman, the iqâma is not required; opinions vary on whether to say it.')}</p></section>`; };
 const LES = [
   { t: ['Les ablutions', 'Ablution (Wudû)'], f: 'hands', x: ['Avant de prier, on se purifie avec de l’eau. Le Coran (5:6) mentionne quatre gestes : laver le visage, laver les bras jusqu’aux coudes, passer les mains mouillées sur la tête et laver les pieds jusqu’aux chevilles. Les autres gestes viennent de la pratique du Prophète ﷺ.\n\nLes ablutions restent valables jusqu’à ce que quelque chose les annule : passer aux toilettes, des gaz, un sommeil profond, par exemple.', 'Before praying, we purify ourselves with water. The Qurʾan (5:6) mentions four acts: washing the face, washing the arms to the elbows, wiping the head and washing the feet to the ankles. The other acts come from the practice of the Prophet ﷺ.\n\nWudû stays valid until something breaks it: using the toilet, passing wind or deep sleep, for example.'], say: ['bismillah', 'wudu'], go: ['wudu', ['Suivre les ablutions pas à pas', 'Follow wudû step by step']], dv: 'wudu' },
   { t: ['La préparation à la prière', 'Preparing for prayer'], f: 'heart', x: ['Vérifie cinq points :\n1. L’heure de la prière est entrée.\n2. Tu as tes ablutions.\n3. Ton corps, tes vêtements et l’endroit sont propres.\n4. Ta tenue couvre ce qui doit l’être.\n5. Tu es face à la Qibla.\n\nL’intention se fait dans le cœur : sache quelle prière tu vas accomplir. Choisis un endroit calme et mets ton téléphone en silencieux.', 'Check five things:\n1. The prayer time has begun.\n2. You have wudû.\n3. Your body, clothes and place are clean.\n4. Your clothing covers what must be covered.\n5. You are facing the Qibla.\n\nThe intention is in the heart: know which prayer you are about to perform. Choose a quiet place and silence your phone.'], none: 1 },
   { t: ['La Qibla', 'The Qibla'], f: 'stand', x: ['La Qibla est la direction de la Kaaba, à La Mecque. On s’oriente vers elle pour prier (Coran 2:144).\n\nSi tu ne peux pas la déterminer, fais de ton mieux pour l’estimer. En mosquée, suis les rangs.', 'The Qibla is the direction of the Kaaba in Mecca. We face it to pray (Qurʾan 2:144).\n\nIf you cannot determine it, make your best estimate. In a mosque, follow the rows.'], none: 1, go: ['qibla', ['Ouvrir la boussole Qibla', 'Open the Qibla compass']] },
+  { t: ['L’appel à la prière', 'The call to prayer'], f: 'adhan', b: adhanBody, dv: 'adhan', x: ['L’adhân annonce que l’heure de la prière est entrée. Le muezzin se tient debout, face à la Qibla, et le dit à voix haute.', 'The adhân announces that the prayer time has begun. The muezzin stands facing the Qibla and says it aloud.'] },
   { t: ['Le Takbîr', 'The Takbîr'], k: 'takbir', x: ['Le premier « Allâhu Akbar » fait entrer dans la prière : à partir de là, on ne parle plus et on ne mange plus. On le redit ensuite à chaque changement de position, sauf en se relevant du rukûʿ.', 'The first “Allâhu Akbar” enters you into prayer: from then on, no talking or eating. It is repeated at each change of position, except when rising from rukûʿ.'] },
   { t: 'Al-Fâtiha', k: 'fatiha', x: ['C’est la première sourate du Coran, récitée dans chaque rakʿa. Apprends-la en premier : écoute un verset, répète-le, puis passe au suivant.', 'It is the first surah of the Qurʾan, recited in every rakʿa. Learn it first: listen to a verse, repeat it, then move on.'] },
   { t: 'Al-Ikhlâs', f: 'stand', say: ['q112'], x: ['Quatre versets courts, faciles à retenir : c’est la sourate recommandée ici pour débuter. Elle n’est pas obligatoire ; tu peux en choisir une autre.', 'Four short verses, easy to remember: the surah suggested here for beginners. It is not mandatory; you may choose another.'], go: ['sourates', ['Voir les autres sourates', 'See the other surahs']], dv: 'surah' },
@@ -172,7 +207,7 @@ const LES = [
   { t: ['La Salât Ibrâhîmiyya', 'The Salât Ibrâhîmiyya'], k: 'ibrahim' }, { t: ['Le Salâm', 'The Salâm'], k: 'salam' },
   { t: ['Faire une prière complète', 'Praying a complete prayer'], f: 'takbir', x: ['Tu connais maintenant chaque étape. Commence par le Fajr : deux rakʿât, c’est la prière la plus courte.\n\nEntraîne-toi d’abord avec le guide, puis avec le mode prière complète.', 'You now know every step. Start with Fajr: with two rakʿât, it is the shortest prayer.\n\nPractise first with the guide, then with full prayer mode.'], none: 1, go: ['priere-fajr', ['S’entraîner avec Fajr', 'Practise with Fajr']] },
 ];
-LES[6].t = ['Le Rukûʿ', 'The Rukûʿ'];
+LES[7].t = ['Le Rukûʿ', 'The Rukûʿ'];
 const WARN = () => L('Ce guide est destiné à l’apprentissage. Certaines pratiques peuvent varier selon les écoles juridiques. En cas de doute, demandez conseil à un imam ou à une personne qualifiée en sciences islamiques.', 'This guide is for learning. Some practices may vary between schools of law. If in doubt, ask an imam or a person qualified in Islamic sciences.');
 
 /* ───────── Horaires ───────── */
@@ -307,7 +342,8 @@ const dur = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60)
 /* ───────── Audio ───────── */
 /* Invocations : Hamad ad-Durayhim, Hisn al-Muslim (hisnmuslim.com). [fichier, début, fin] en secondes :
    le début saute l'annonce du titre (« Invocation du rukûʿ, dire : ») pour ne garder que la récitation. */
-const HISN = { takbir: [241], bismillah: [12, 5.5, 7], wudu: [13, 7.35], istiftah: [28, .6], ruku: [33, 5.3, 7.65], rafa: [38, 5.42, 7.75], hamd: [39, .3, 3], sujud: [41, 4.85, 7.35], jalsa: [48, 7.05, 11.2], tashahhud: [52, 6.9], ibrahim: [53, 9.3], refuge: [55, 8.65] };
+const ADHAN = [[0, 11.4], [15.1, 27], [30.4, 42.5], [46.9, 63.3], [68.3, 80.5], [85.5, 100.3], [106, 116.8], [122.8, 137.6], [144, 154.3], [160.4, 175.5], [180.9, 189.5], [190.4, 202]]; // les 12 prises de souffle de l'adhân
+const HISN = { hawla: [22, 14.95, 18.5], adhandua: [25, 3.6, 18.75], takbir: [241], bismillah: [12, 5.5, 7], wudu: [13, 7.35], istiftah: [28, .6], ruku: [33, 5.3, 7.65], rafa: [38, 5.42, 7.75], hamd: [39, .3, 3], sujud: [41, 4.85, 7.35], jalsa: [48, 7.05, 11.2], tashahhud: [52, 6.9], ibrahim: [53, 9.3], refuge: [55, 8.65] };
 let MAN = {}, own = {}; // MAN : audio/index.json ; own : fichiers importés par l'utilisateur (IndexedDB)
 const au = new Audio(); au.preload = 'auto';
 const A = { id: null, q: [], i: 0, err: false };
@@ -317,6 +353,7 @@ const p3 = n => String(n).padStart(3, '0');
 const DIR = { alafasy: 'mishaari_raashid_al_3afaasee', husary: 'mahmood_khaleel_al-husaree' };
 const CUT = {"alafasy":{"1":[0.1,6.17,12.21,17.74,22.31,26.89,33.54,39.08,51.9],"103":[0.1,6.83,8.88,14.86,26.31],"108":[0.1,7.4,14.26,18.02,23.19],"109":[0.1,7.15,15.1,22.8,31.42,38.45,47.41,53.16],"110":[0.1,7.97,14.99,23.68,33.78],"112":[0.1,7.1,10.18,12.82,15.88,20.56],"113":[0.1,7.31,10.94,14.94,20.32,26.39,31.97],"114":[0.1,7.14,13.7,19.23,24.7,33.1,41.56,49.8]},"husary":{"1":[0.3,6.31,12.35,18.06,22.58,27.37,34.19,39.65,54.43],"103":[0.3,8.38,11.34,18.92,35.59],"108":[0.3,7.67,16.41,22.21,28.86],"109":[0.3,8.49,17.43,25.32,35.69,44.32,54.88,61.19],"110":[0.3,8.51,17.51,30.1,45.51],"112":[0.3,8.65,14.32,19.15,24.83,31.8],"113":[0.3,8.46,14.54,19.62,27.68,36.81,44.29],"114":[0.3,8.74,16.4,21.18,26.22,35.89,46.37,53.75]}};
 const srcs = id => {
+  if (id.startsWith('adhan') && id !== 'adhandua') { const l = ADHAN.map(([a, b]) => ({ u: 'https://cdn.aladhan.com/audio/adhans/a8.mp3', a, b })); return id === 'adhan' ? l : [l[+id.slice(6)]]; }
   if (id[0] === 'q' || id === 'taawwudh') { const s = id === 'taawwudh' ? 1 : +id.slice(1), t = CUT[S.reciter][s], u = `https://download.quranicaudio.com/quran/${DIR[S.reciter]}/${p3(s)}.mp3`, l = t.slice(0, -1).map((a, i) => ({ u, a, b: t[i + 1] })); return s > 1 ? l : id === 'q1' ? l.slice(1) : l.slice(0, 1); }
   if (own[id]) return [own[id]];
   if (MAN[id]) return [/^https:/.test(MAN[id]) ? MAN[id] : 'audio/' + MAN[id]];
@@ -343,6 +380,7 @@ function sync() {
     e.querySelector('.bar i').style.width = me && A.q.length && au.duration ? Math.max(0, 100 * (A.i + (au.currentTime - seg_().a) / ((seg_().b || au.duration) - seg_().a)) / A.q.length) + '%' : 0;
     e.querySelector('.er').hidden = !(me && A.err);
   });
+  document.querySelectorAll('[data-sg]').forEach(e => { const m = /^adhan(?:\.(\d+))?$/.exec(A.id || ''); e.classList.toggle('on', !!m && !!A.q.length && !A.err && e.dataset.sg.split(',').includes(m[1] || String(A.i))); });
   document.querySelectorAll('[data-vs]').forEach(e => { const s = e.dataset.vs, me = A.id === 'q' + s && A.q.length && !A.err; e.querySelectorAll('[data-v]').forEach(v => v.classList.toggle('on', me && +v.dataset.v === A.i + (s === '1' ? 1 : 0))); });
 }
 const TTS = { get v() { return window.speechSynthesis?.getVoices().find(v => /^ar\b/i.test(v.lang)); },
@@ -396,7 +434,7 @@ ${mosqueLine()}
 ${table()}`;
 };
 V.prieres = () => `${top_(L('Les 5 prières', 'The 5 prayers'), '', false)}${mosqueLine()}${table()}
-<div class="list">${P.map(p => link('priere-' + p.id, p.n, `${p.r} rakʿât fard. ${T(p.w)}.`)).join('')}</div>`;
+<div class="list">${P.map(p => link('priere-' + p.id, p.n, `${p.r} rakʿât fard. ${T(p.w)}.`)).join('')}</div><div class="list">${link('cours-4', L('L’appel à la prière', 'The call to prayer'), L('Apprendre l’adhân et l’iqâma', 'Learn the adhân and the iqâma'))}</div>`;
 V.priere = id => {
   const i = P.findIndex(p => p.id === id), p = P[i]; if (!p) return V.prieres(); const d = dayOf(zoneNow(tzUse()).key);
   return `${top_(p.n)}<p class="dim" style="margin-top:-16px">${T(p.w)}. ${T(p.loud)}.</p>
@@ -416,9 +454,10 @@ ${nx >= 0 ? `<a class="b p" href="#cours-${nx + 1}">${S.lessons.length ? L('Cont
 <div class="list">${LES.map((l, i) => `<a href="#cours-${i + 1}"><span class="num ${S.lessons.includes(i) ? 'gold' : 'dim'}" style="width:24px">${S.lessons.includes(i) ? ic('ok') : i + 1}</span><span style="flex:1;font-weight:550">${T(l.t)}</span><span class="dim">${ic('nx')}</span></a>`).join('')}</div>
 <div class="list">${link('sourates', L('Bibliothèque de sourates', 'Surah library'), `${S.known.length} / ${SHORT.length} ${L('apprises', 'learned')}`, 'book')}${link('wudu', L('Guide des ablutions', 'Wudû guide'), L('Pas à pas, avec illustrations', 'Step by step, with illustrations'), 'drop')}</div>`; };
 V.cours = a => { const i = a - 1, l = LES[i]; if (!l) return V.apprendre(); const k = l.k ? K[l.k] : {}, say = l.say ? l.say.map(x => [x]) : k.say || [], ok = S.lessons.includes(i);
-  return `${top_(T(l.t), `<span class="dim num">${a} / ${LES.length}</span>`)}${fig(l.f || k.f, T(l.t))}<div class="body g12">${[l.x, l.k && k.p].filter(Boolean).map(x => `<p style="white-space:pre-line">${T(x)}</p>`).join('')}</div>
+  return `${top_(T(l.t), `<span class="dim num">${a} / ${LES.length}</span>`)}${fig(l.f || k.f, T(l.t), l.f)}<div class="body g12">${[l.x, l.k && k.p].filter(Boolean).map(x => `<p style="white-space:pre-line">${T(x)}</p>`).join('')}</div>
 ${k.lead ? `<p class="body">${T(k.lead)} : <b>Allâhu Akbar</b>.</p>` : ''}
 ${say.length ? `<div class="g18">${say.map(s => rec(s[0], { n: s[1], label: T(s[2]) })).join('')}</div>` : l.none ? `<p class="sm dim">${L('Pas de récitation à apprendre dans ce cours.', 'No recitation to learn in this lesson.')}</p>` : ''}
+${l.b ? l.b() : ''}
 ${divs(l.dv || k.dv)}
 ${l.go ? `<a class="b" href="#${l.go[0]}">${T(l.go[1])}</a>` : ''}
 <div class="${say.length ? 'two' : 'g8'}">${say.length ? `<button class="b" data-a="replay" data-v="${say[0][0]}" ${srcs(say[0][0]) ? '' : 'disabled'}>${ic('re')}${L('Répéter', 'Repeat')}</button>` : ''}<button class="b p" data-a="lesson" data-v="${i}">${ok ? L('Suivant', 'Next') : L('J’ai compris', 'Got it')}</button></div>
@@ -445,11 +484,12 @@ V.guide = () => {
   const g = G(); if (!g) return V.prieres(); const p = P.find(x => x.id === g.p), st_ = steps(p.r, g.sc), s = st_[g.i], k = K[s.k], full = g.m === 'f';
   if (!s) return V.accueil(); if (g.m === 'i') return IM.view(p, st_);
   const say = sayOf(s, g), lead = k.lead || (s.up ? ['En te relevant', 'As you stand up'] : null), mine = st_.filter(x => x.r === s.r);
+  const from = g.i ? K[st_[g.i - 1].k].f : 'side', nk = st_[g.i + 1]; if (nk) preMv(moveOf(k.f, K[nk.k].f));
   const leadH = lead ? `<p class="body" style="text-align:center">${T(lead)} : <b class="gold">Allâhu Akbar</b></p>` : '';
   return `<header class="g12"><div class="top"><button class="ic" data-a="quit" aria-label="${L('Quitter', 'Exit')}">${ic('x')}</button><div class="g4"><span class="sm dim">${p.n}</span><span class="rk num" aria-live="polite">Rakʿa ${s.r} / ${p.r}</span></div>${full ? `<button class="ic" data-a="auto" aria-pressed="${autoOn}" aria-label="${L('Avance automatique', 'Auto-advance')}">${ic(autoOn ? 'pause' : 'play')}</button>` : `<span class="dim num">${g.i + 1} / ${st_.length}</span>`}</div>
 <div class="dots" role="progressbar" aria-valuemin="1" aria-valuemax="${st_.length}" aria-valuenow="${g.i + 1}">${mine.map(x => `<i class="${st_.indexOf(x) <= g.i ? 'd' : ''}"></i>`).join('')}</div>${full && autoOn ? `<div class="bar"><i data-auto style="transition:none"></i></div>` : ''}</header>
 <div class="mid"><div class="g8" style="text-align:center"><h1 tabindex="-1">${gTitle(s)}</h1>${full ? '' : `<p class="body dim">${s.k === 'salam' && g.sc === 'maliki' ? L('Un seul salâm termine la prière.', 'A single salâm ends the prayer.') : T(k.p)}</p>`}</div>
-${k.f2 && g.sc !== 'maliki' ? `<div class="two">${fig(k.f, L('Tête à droite', 'Head to the right'))}${fig(k.f2, L('Tête à gauche', 'Head to the left'))}</div>` : fig(k.f, gTitle(s))}${leadH}
+${k.f2 && g.sc !== 'maliki' ? `<div class="two">${fig(k.f, L('Tête à droite', 'Head to the right'))}${fig(k.f2, L('Tête à gauche', 'Head to the left'))}</div>` : fig(k.f, gTitle(s), from)}${leadH}
 <div class="g18">${s.taw && !full ? rec('taawwudh', { label: L('Avant, à voix basse', 'First, silently') }) : ''}${say.map((x, i) => rec(x[0], { n: x[1], label: T(x[2]), min: full, noAudio: (full || k.f2) && i < say.length - 1 && x[0] === say[i + 1][0] })).join('')}</div>
 ${s.k === 'surah' && !full ? `<div class="g8"><p class="sm dim" style="text-align:center">${L('Sourate recommandée pour débuter : Al-Ikhlâs.', 'Recommended surah for beginners: Al-Ikhlâs.')}</p><button class="b s" data-a="chg">${L('Choisir une autre sourate', 'Choose another surah')}</button></div>` : ''}
 ${full ? (g.i < st_.length - 1 ? `<p class="chain">${L('Ensuite', 'Next')} : ${st_[g.i + 1].r > s.r ? `Rakʿa ${s.r + 1}, ` : ''}${gTitle(st_[g.i + 1])}</p>` : '') : divs(k.dv)}</div>
@@ -500,7 +540,7 @@ const IM = {
     const g = G(), pl = this.plan(), li = this.at(pl); let n = 0;
     return `<header class="top"><button class="ic" data-a="quit" aria-label="${L('Quitter', 'Exit')}">${ic('x')}</button><h1 tabindex="-1" style="font-size:22px">${p.n}</h1><span class="rk num" id="lrk" aria-live="polite">Rakʿa ${st_[g.i].r} / ${p.r}</span></header>
 <div class="lv">${st_.map((s, i) => { const k = K[s.k], head = s.r !== n ? `<h2 class="lr">Rakʿa ${n = s.r} / ${p.r}</h2>` : '';
-      return `${head}<section data-s="${i}" class="${i === g.i ? 'cur' : ''}"><h3>${gTitle(s)}${s.k === 'fatiha' ? `<small>${s.r <= 2 && !['dhuhr', 'asr'].includes(p.id) ? L('Récitation à voix haute', 'Recited aloud') : L('Récitation à voix basse', 'Recited silently')}</small>` : ''}</h3>${k.f2 && g.sc !== 'maliki' ? `<div class="two">${fig(k.f, L('Tête à droite', 'Head to the right'))}${fig(k.f2, L('Tête à gauche', 'Head to the left'))}</div>` : fig(k.f, gTitle(s))}${pl.map((c, j) => c.s === i ? `<button data-a="il" data-v="${j}" class="ln${j === li ? ' on' : ''}"${j === li ? ' aria-current="true"' : ''}>${c.label ? `<small>${c.label}</small>` : ''}<span class="ar" lang="ar">${c.ar}</span><span class="tl" lang="ar-Latn">${c.tl}</span></button>` : '').join('')}</section>`; }).join('')}</div>
+      return `${head}<section data-s="${i}" class="${i === g.i ? 'cur' : ''}"><h3>${gTitle(s)}${s.k === 'fatiha' ? `<small>${s.r <= 2 && !['dhuhr', 'asr'].includes(p.id) ? L('Récitation à voix haute', 'Recited aloud') : L('Récitation à voix basse', 'Recited silently')}</small>` : ''}</h3>${k.f2 && g.sc !== 'maliki' ? `<div class="two">${fig(k.f, L('Tête à droite', 'Head to the right'))}${fig(k.f2, L('Tête à gauche', 'Head to the left'))}</div>` : fig(k.f, gTitle(s), i ? K[st_[i - 1].k].f : 'side')}${pl.map((c, j) => c.s === i ? `<button data-a="il" data-v="${j}" class="ln${j === li ? ' on' : ''}"${j === li ? ' aria-current="true"' : ''}>${c.label ? `<small>${c.label}</small>` : ''}<span class="ar" lang="ar">${c.ar}</span><span class="tl" lang="ar-Latn">${c.tl}</span></button>` : '').join('')}</section>`; }).join('')}</div>
 <div class="foot lp"><p class="sm dim" id="lph" style="text-align:center">${this.txt()}</p><div class="bar"><i id="imb" style="transition:none"></i></div>
 <div class="row"><button class="ic" data-a="irate" aria-label="${L('Vitesse', 'Speed')}"><span class="num" id="lrt">${S.rate}×</span></button><button class="ic" data-a="gp" aria-label="${L('Partie précédente', 'Previous part')}">${ic('back')}</button><button class="ic big" data-a="im" id="lpp" aria-label="${this.on ? L('Pause', 'Pause') : L('Lecture', 'Play')}">${ic(this.on ? 'pause' : 'play')}</button><button class="ic" data-a="gn" aria-label="${L('Partie suivante', 'Next part')}">${ic('nx')}</button><button class="ic${this.rep ? ' rp' : ''}" data-a="irep" id="lrep" aria-pressed="${!!this.rep}" aria-label="${L('Répéter cette partie', 'Repeat this part')}">${ic('loop')}</button></div></div>`;
   },
@@ -519,7 +559,11 @@ const IM = {
       const b = e.getBoundingClientRect(); if (e.isConnected && G()?.li === li && Date.now() > (this.free || 0) && (b.top < 64 || b.bottom > innerHeight - 127)) this.mark(pl, li, 2); }, 700);
     scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
   },
-  jump(li) { stop(); this.t++; this.el.pause(); if (this.syn) window.speechSynthesis?.cancel(); this.syn = false; this.free = 0; const pl = this.plan(); G().ready = 1; this.mark(pl, Math.max(0, Math.min(pl.length - 1, li)), true); if (this.on) this.run(); },
+  jump(li) { stop(); this.t++; this.el.pause(); if (this.syn) window.speechSynthesis?.cancel(); this.syn = false; this.free = 0; const pl = this.plan(); G().ready = 1; this.mark(pl, Math.max(0, Math.min(pl.length - 1, li)), true); if (this.on) this.run(); else this.move(pl, G().li); },
+  move(pl, li) { // le personnage fait le geste quand l'étape commence (salâm : un côté par phrase)
+    const i = pl[li].s, f = $(`.lv [data-s="${i}"]`)?.querySelectorAll('[data-mv]') || [], n = li - pl.findIndex(c => c.s === i); mv(f[n]);
+    const st = steps(P.find(x => x.id === G().p).r, G().sc); if (!n && st[i + 1]) preMv(moveOf(K[st[i].k].f, K[st[i + 1].k].f));
+  },
   part(d) { const pl = this.plan(), li = this.at(pl), i = pl[li].s, a = pl.findIndex(c => c.s === i); if (d < 0 && li > a) return this.jump(a); const j = pl.findIndex(c => c.s === i + d); if (j >= 0) this.jump(j); else if (d > 0) this.end(); else this.jump(0); },
   end() { const p = G().p; this.stop(); S.done++; S.sess = null; save(); navigator.vibrate?.([30, 60, 30]); location.replace('#termine-' + p); },
   bar(x) { const b = $('#imb'); if (b) b.style.width = Math.min(100, 100 * x) + '%'; },
@@ -557,7 +601,7 @@ const IM = {
     try {
       this.mark(pl, li, true); await document.fonts.ready; if (t !== this.t) return; this.mark(pl, li, true); if (li === 0 && !G().ready) { this.show('ready'); await this.wait(6, t); G().ready = 1; }
       for (;;) {
-        const c = pl[li]; this.mark(pl, li); this.show(c.mute ? 'you' : 'hear');
+        const c = pl[li]; this.mark(pl, li); this.move(pl, li); this.show(c.mute ? 'you' : 'hear');
         if (c.mute) await this.wait(S.sync ? 1.8 : 2.5, t);
         else {
           const near = pl[li - 1]?.s === c.s && !pl[li - 1].move; if (!S.sync || !near) await this.wait(S.sync ? .6 : .2, t); // dans une même partie, les phrases s'enchaînent sans blanc
@@ -612,7 +656,7 @@ ${S.loc ? `<div class="dial"><svg viewBox="0 0 320 320" fill="none" aria-hidden=
 <div class="g4" style="text-align:center"><h2 id="qh" aria-live="polite"></h2><p class="dim sm">${L('Kaaba à', 'Kaaba')} ${Math.round(qDist(S.loc)).toLocaleString(L('fr-FR', 'en-GB'))} km${L('', ' away')}</p></div>` : `<p class="body">${L('Pour calculer la direction de la Kaaba, l’application a besoin de ta position. Elle reste sur ton appareil.', 'To calculate the direction of the Kaaba, the app needs your location. It stays on your device.')}</p>`}
 <p id="qm" class="card" ${qMsg ? '' : 'hidden'}>${qMsg}</p>
 <button class="b p" data-a="qibla">${qOn ? L('Actualiser ma position', 'Update my location') : L('Activer la Qibla', 'Activate the Qibla')}</button>
-<p class="sm dim">${L('Pose le téléphone à plat, loin des objets métalliques, et fais un mouvement en 8 pour calibrer. La boussole indique le nord magnétique : un écart de quelques degrés, parfois plus selon la région, est possible.', 'Hold the phone flat, away from metal objects, and move it in a figure 8 to calibrate. The compass points to magnetic north: a difference of a few degrees, sometimes more depending on the region, is possible.')}</p>`; };
+<p class="sm dim">${L('Pose le téléphone à plat, loin des objets métalliques, et fais un mouvement en 8 pour calibrer. La boussole indique le nord magnétique : un écart de quelques degrés, parfois plus selon la région, est possible.', 'Hold the phone flat, away from metal objects, and move it in a figure 8 to calibrate. The compass points to magnetic north: a difference of a few degrees, sometimes more depending on the region, is possible.')} ${navigator.vibrate ? L('Le téléphone vibre quand tu es pile dans la bonne direction.', 'The phone vibrates when you face exactly the right direction.') : L('Un son te prévient quand tu es pile dans la bonne direction : Safari sur iPhone ne permet pas aux sites de vibrer. Enlève le mode silencieux.', 'A sound tells you when you face exactly the right direction: Safari on iPhone does not let websites vibrate. Turn off silent mode.')}</p>`; };
 function onOri(e) {
   let h = null; if (typeof e.webkitCompassHeading === 'number' && e.webkitCompassHeading >= 0) h = e.webkitCompassHeading; else if ((e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null) h = 360 - e.alpha;
   if (h == null) return; h = (h + (screen.orientation?.angle || 0) + 360) % 360; if (head_ == null) { qMsg = ''; const m = $('#qm'); if (m) m.hidden = true; }
@@ -621,12 +665,21 @@ function onOri(e) {
 function paintQ() {
   const r = $('#rose'), t = $('#qh'); if (!r || !S.loc) return;
   if (head_ == null) { t.textContent = L('Nord en haut du cadran', 'North is at the top of the dial'); return; }
-  r.style.transform = `rotate(${-head_}deg)`; const d = ((qBear(S.loc) - head_ + 540) % 360) - 180, ok = Math.abs(d) < 4;
+  r.style.transform = `rotate(${-head_}deg)`; const d = ((qBear(S.loc) - head_ + 540) % 360) - 180, ok = Math.abs(d) < (hit ? 6 : 3);
   t.textContent = ok ? L('Tu es face à la Qibla', 'You are facing the Qibla') : d > 0 ? L(`Tourne à droite de ${Math.round(d)}°`, `Turn right ${Math.round(d)}°`) : L(`Tourne à gauche de ${Math.round(-d)}°`, `Turn left ${Math.round(-d)}°`); t.classList.toggle('gold', ok);
-  if (ok && !hit) navigator.vibrate?.(40); hit = ok;
+  r.closest('.dial').classList.toggle('hit', ok);
+  if (ok && Date.now() - buzzAt > (hit ? 1500 : 400)) { buzz(!hit); buzzAt = Date.now(); } hit = ok;
 }
-const qOff = () => { ['deviceorientation', 'deviceorientationabsolute'].forEach(x => removeEventListener(x, onOri)); clearTimeout(qT); head_ = null; qOn = false; qMsg = ''; };
+// Pile sur la Qibla : vibration forte, puis un petit rappel tant qu'on y reste. Safari (iPhone) ne laisse pas les sites vibrer : un son léger la remplace.
+let buzzAt = 0, tone = null;
+function buzz(first) {
+  if (navigator.vibrate) return navigator.vibrate(first ? [120, 60, 120, 60, 220] : 60);
+  if (!tone || tone.state !== 'running') return; const o = tone.createOscillator(), v = tone.createGain(), t = tone.currentTime; o.frequency.value = first ? 880 : 660;
+  v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(first ? .25 : .08, t + .01); v.gain.exponentialRampToValueAtTime(.001, t + (first ? .45 : .15)); o.connect(v).connect(tone.destination); o.start(t); o.stop(t + .5);
+}
+const qOff = () => { tone?.close?.(); tone = null; hit = false; ['deviceorientation', 'deviceorientationabsolute'].forEach(x => removeEventListener(x, onOri)); clearTimeout(qT); head_ = null; qOn = false; qMsg = ''; };
 async function qStart() {
+  if (!navigator.vibrate && !tone) try { tone = new (window.AudioContext || webkitAudioContext)(); tone.resume(); } catch {}
   const NO = L('Autorisation de la boussole nécessaire pour déterminer précisément la Qibla.', 'Compass permission is required to determine the Qibla precisely.'), DO = window.DeviceOrientationEvent;
   let perm = 'granted'; if (DO?.requestPermission) try { perm = await DO.requestPermission(); } catch { perm = 'denied'; } // iOS : doit suivre directement le toucher
   qMsg = '';
@@ -656,9 +709,9 @@ V.reglages = () => `${top_(L('Paramètres', 'Settings'))}
 <section class="g12"><button class="b" data-a="reset">${L('Réinitialiser ma progression', 'Reset my progress')}</button></section>`;
 V.sources = () => `${top_(L('Sources et écoles juridiques', 'Sources and schools of law'))}<p class="card">${WARN()}</p>
 <div class="g12"><h2>${L('Mon école', 'My school')}</h2>${sel('school', L('Sert à adapter le guide et à mettre en avant la position correspondante', 'Used to adapt the guide and highlight the matching position'), [['', L('Non précisée', 'Not specified')], ...Object.entries(SCH)], S.school)}<p class="sm dim">${L('Les quatre écoles sont reconnues. Une différence entre elles n’est pas une erreur.', 'All four schools are recognised. A difference between them is not a mistake.')}</p></div>
-<div class="g8">${Object.keys(DIV).map(k => divs(k).replace(/<summary>.*?<\/summary>/, `<summary>${T(k === 'wudu' ? LES[0].t : (K[k === 'tashahhud' ? 'tash' : k] || {}).t)}</summary>`)).join('')}</div>
+<div class="g8">${Object.keys(DIV).map(k => divs(k).replace(/<summary>.*?<\/summary>/, `<summary>${T(k === 'wudu' ? LES[0].t : k === 'adhan' ? LES[3].t : (K[k === 'tashahhud' ? 'tash' : k] || {}).t)}</summary>`)).join('')}</div>
 <div class="g12"><h2>${L('Textes', 'Texts')}</h2><dl><div><dt>${L('Coran', 'Qurʾan')}</dt><dd>${L('Texte uthmani, lecture Hafs. Traduction française de Muhammad Hamidullah.', 'Uthmani script, Hafs reading. English translation: Saheeh International.')}</dd></div>${Object.entries(D).map(([k, d]) => `<div><dt>${d[1].split(/[.,]/)[0]}</dt><dd>${T(d[3])}</dd></div>`).join('')}<div><dt>${L('Sourate dans les deux premières rakʿât seulement', 'Surah only in the first two rakʿât')}</dt><dd>Bukhârî 776</dd></div></dl></div>
-<div class="g12"><h2>${L('Services', 'Services')}</h2><dl><div><dt>${L('Horaires des mosquées', 'Mosque times')}</dt><dd><a href="https://mawaqit.net" target="_blank" rel="noopener">Mawaqit</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></dd></div><div><dt>${L('Récitations du Coran', 'Qurʾan recitations')}</dt><dd><a href="https://quranicaudio.com" target="_blank" rel="noopener">QuranicAudio</a></dd></div><div><dt>${L('Invocations', 'Supplications')}</dt><dd>${L('Voix de Hamad ad-Durayhim,', 'Voice of Hamad ad-Durayhim,')} <a href="https://www.hisnmuslim.com" target="_blank" rel="noopener">Hisn al-Muslim</a></dd></div><div><dt>${L('Horaires calculés', 'Calculated times')}</dt><dd>adhan-js</dd></div></dl></div>`;
+<div class="g12"><h2>${L('Services', 'Services')}</h2><dl><div><dt>${L('Horaires des mosquées', 'Mosque times')}</dt><dd><a href="https://mawaqit.net" target="_blank" rel="noopener">Mawaqit</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></dd></div><div><dt>${L('Récitations du Coran', 'Qurʾan recitations')}</dt><dd><a href="https://quranicaudio.com" target="_blank" rel="noopener">QuranicAudio</a></dd></div><div><dt>${L('Invocations', 'Supplications')}</dt><dd>${L('Voix de Hamad ad-Durayhim,', 'Voice of Hamad ad-Durayhim,')} <a href="https://www.hisnmuslim.com" target="_blank" rel="noopener">Hisn al-Muslim</a></dd></div><div><dt>${L('Appel à la prière', 'Call to prayer')}</dt><dd><a href="https://aladhan.com" target="_blank" rel="noopener">AlAdhan</a></dd></div><div><dt>${L('Horaires calculés', 'Calculated times')}</dt><dd>adhan-js</dd></div></dl></div>`;
 
 /* ───────── Navigation et actions ───────── */
 const NAV = [['accueil', 'home', ['Accueil', 'Home']], ['prieres', 'pray', ['Prières', 'Prayers']], ['apprendre', 'book', ['Apprendre', 'Learn']], ['qibla', 'comp', 'Qibla'], ['profil', 'user', ['Profil', 'Profile']]];
@@ -667,6 +720,7 @@ const UP = { priere: 'prieres', cours: 'apprendre', sourates: 'apprendre', soura
 const route = () => { const m = /^#?([a-z]*)(?:-(.*))?$/.exec(location.hash) || []; return V[m[1]] ? { p: m[1], a: m[2] } : { p: 'accueil' }; };
 const go = h => { if (location.hash === '#' + h) render(); else location.hash = h; };
 let last = '', trail = 0;
+let lastMv = '';
 function render(keep) {
   const r = route(), y = scrollY, app = $('#app'), here = r.p + (r.a || ''), q = $('#q')?.value;
   Object.assign(document.documentElement, { lang: S.lang }); document.documentElement.dataset.theme = S.theme; document.documentElement.style.cssText = `--ar:${S.arS};--fr:${S.frS}`;
@@ -678,6 +732,7 @@ function render(keep) {
   $('#nav').innerHTML = NAV.map(n => `<a href="#${n[0]}" ${(TAB[r.p] || r.p) === n[0] ? 'aria-current="page"' : ''}>${ic(n[1])}${T(n[2])}</a>`).join('');
   if (!keep || last !== here) { app.style.animation = 'none'; void app.offsetWidth; app.style.animation = ''; scrollTo(0, 0); if (last) app.querySelector('h1')?.focus({ preventScroll: true }); }
   else { app.style.animation = 'none'; scrollTo(0, y); if (f) document.getElementById(f)?.focus({ preventScroll: true }); }
+  if (!g || S.sess.m !== 'i') { const k = here + (g ? S.sess.i : ''), fs = [...app.querySelectorAll('[data-mv]')], lp = r.p === 'cours'; if (lp || k !== lastMv) (async () => { for (const f of fs) await mv(f, lp && fs.length < 2); })(); lastMv = k; }
   last = here; tick(); sync(); paintQ();
 }
 addEventListener('hashchange', () => {
@@ -719,6 +774,7 @@ const ACT = {
   auto() { autoOn = !autoOn; render(true); autoStep(); },
   chg() { dlg(`<div class="g18"><h2>${L('Choisir une sourate', 'Choose a surah')}</h2><p class="dim sm">${L('Pour cette rakʿa seulement. Le choix par défaut se règle dans la bibliothèque.', 'For this rakʿa only. The default is set in the library.')}</p><div class="list">${SHORT.map(s => `<button data-a="ov" data-v="${s}"><b style="flex:1;font-weight:600">${SNAME[s]}</b><span class="dim sm">${QURAN[s].v.length} ${L('versets', 'verses')}</span></button>`).join('')}</div></div>`); },
   ov(v) { const g = S.sess, s = steps(P.find(x => x.id === g.p).r, g.sc)[g.i]; g.ov[s.r] = +v; save(); $('#dlg').close(); stop(); render(); },
+  mv(v, el) { mv(el); },
   lesson(v) { const i = +v; if (!S.lessons.includes(i)) S.lessons.push(i); save(); go(i + 1 < LES.length ? 'cours-' + (i + 2) : 'apprendre'); },
   unlesson(v) { S.lessons = S.lessons.filter(x => x !== +v); save(); render(true); },
   fav(v) { tog('fav', +v); save(); render(true); toast(S.fav.includes(+v) ? L('Ajoutée à Mes sourates', 'Added to My surahs') : L('Retirée de Mes sourates', 'Removed from My surahs')); },

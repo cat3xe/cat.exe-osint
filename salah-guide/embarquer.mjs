@@ -1,6 +1,6 @@
 // Génère embarque.js : le Worker avec les fichiers de public/ intégrés (déploiement sans envoi séparé des fichiers).
 import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto';
-const R = import.meta.dirname, D = path.join(R, 'public'), T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
+const R = import.meta.dirname, D = path.join(R, 'public'), T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
 const F = {};
 for (const f of fs.readdirSync(D, { recursive: true, withFileTypes: true })) {
   if (!f.isFile() || f.name[0] === '_' || f.name[0] === '.') continue;
