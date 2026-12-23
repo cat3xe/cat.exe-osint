@@ -19,4 +19,4 @@ Apprends. Récite. Prie. Application web mobile (HTML, CSS, JS), sans compilatio
 
 Le contenu religieux est à faire relire par une personne qualifiée avant une diffusion publique.
 - **Personnage 3D** : `blender/` (`pip install bpy pillow`, Python 3.13). `perso.py` contient le modèle unique et les ablutions, `anim.py` les positions de la prière et les mouvements, `planche.py` assemble les images dans `public/img/`.
-- **Appel à la prière** : textes et variantes par école dans `CALL`, `adhanOf` et `iqamaOf` (`app.js`), enregistrement lu depuis cdn.aladhan.com.
+- **Appel à la prière** : textes et variantes par école dans `CALL`, `adhanOf` et `iqamaOf` (`app.js`), enregistrement relayé par `worker.js` depuis cdn.aladhan.com.

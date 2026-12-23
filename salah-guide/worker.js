@@ -6,6 +6,10 @@ const json = (o, status = 200, age = 0) => new Response(JSON.stringify(o), {
 });
 
 async function api(url, token) {
+  if (url.pathname === '/api/adhan.mp3') { // relais d'une seule adresse fixe : le CDN n'autorise pas la lecture directe par l'application
+    const r = await fetch('https://cdn.aladhan.com/audio/adhans/a8.mp3', { cf: { cacheTtl: 604800, cacheEverything: true } });
+    return r.ok ? new Response(r.body, { headers: { 'content-type': 'audio/mpeg', 'x-content-type-options': 'nosniff', 'cache-control': 'public, max-age=604800' } }) : json({ error: 'source' }, 502);
+  }
   if (!token) return json({ error: 'token' }, 503); // secret MAWAQIT_TOKEN absent : l'application bascule sur OpenStreetMap
   const get = (path, ttl) => fetch(SRC + path, { headers: { accept: 'application/json', 'Api-Access-Token': token }, cf: { cacheTtl: ttl, cacheEverything: true } });
   if (url.pathname === '/api/mosques') {

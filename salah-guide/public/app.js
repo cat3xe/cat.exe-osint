@@ -115,6 +115,7 @@ const DIV = {
   surah: [['Requis (wâjib) dans les deux premières rakʿât : une sourate courte ou l’équivalent de trois versets courts.', 'Required (wâjib) in the first two rakʿât: a short surah or the equivalent of three short verses.'], ['Sunna.', 'Sunnah.'], ['Sunna.', 'Sunnah.'], ['Sunna.', 'Sunnah.']],
   ruku: [['Trois fois au minimum recommandé. Les mains ne sont pas levées avant le rukûʿ.', 'At least three times is recommended. Hands are not raised before rukûʿ.'], ['Glorification recommandée, sans nombre fixé. Mains non levées selon l’avis répandu.', 'Glorification is recommended, with no fixed number. Hands not raised according to the widespread view.'], ['Trois fois recommandé. On lève les mains avant de s’incliner et en se relevant.', 'Three times is recommended. Hands are raised before bowing and when rising.'], ['Une fois obligatoire, trois fois recommandé. On lève les mains avant de s’incliner et en se relevant.', 'Once is obligatory, three times recommended. Hands are raised before bowing and when rising.']],
   rise: [['Derrière un imam, on dit seulement « Rabbanâ wa laka l-hamd ».', 'Behind an imam, say only “Rabbanâ wa laka l-hamd”.'], ['Derrière un imam, on dit seulement « Rabbanâ wa laka l-hamd ». Au Fajr, qunût recommandé à voix basse, de préférence avant le rukûʿ de la 2e rakʿa.', 'Behind an imam, say only “Rabbanâ wa laka l-hamd”. At Fajr, a silent qunût is recommended, preferably before the rukûʿ of the 2nd rakʿa.'], ['On dit les deux formules, même derrière un imam. Au Fajr, qunût sunna après le rukûʿ de la 2e rakʿa.', 'Say both phrases, even behind an imam. At Fajr, qunût is sunnah after the rukûʿ of the 2nd rakʿa.'], ['Derrière un imam, on dit seulement « Rabbanâ wa laka l-hamd ».', 'Behind an imam, say only “Rabbanâ wa laka l-hamd”.']],
+  sujud: [['Trois glorifications au minimum recommandé. Genoux d’abord, puis les mains, puis le visage (geste montré ici).', 'At least three glorifications recommended. Knees first, then the hands, then the face (the movement shown here).'], ['Glorification recommandée, sans nombre fixé. On pose de préférence les mains avant les genoux.', 'Glorification is recommended, with no fixed number. Preferably, the hands touch the ground before the knees.'], ['Trois glorifications recommandées. Genoux d’abord, puis les mains, puis le visage (geste montré ici).', 'Three glorifications recommended. Knees first, then the hands, then the face (the movement shown here).'], ['Une glorification obligatoire, trois recommandées. Genoux d’abord, selon l’avis le plus connu ; un autre avis rapporté d’Ahmad est de poser les mains d’abord.', 'One glorification is obligatory, three are recommended. Knees first according to the best-known view; another view reported from Ahmad is hands first.']],
   sit: [['L’assise est requise ; l’invocation est permise sans être exigée.', 'The sitting is required; the supplication is allowed but not required.'], ['L’assise est requise ; aucune formule précise n’est imposée.', 'The sitting is required; no specific wording is imposed.'], ['Invocation sunna ; une formule plus longue est préférée.', 'Supplication is sunnah; a longer wording is preferred.'], ['Dire « Rabbi ghfir lî » une fois est obligatoire.', 'Saying “Rabbi ghfir lî” once is obligatory.']],
   tashahhud: [['Requis (wâjib), avec cette version d’Ibn Masʿûd. On lève l’index à « lâ ilâha » et on le baisse à « illâ Llâh ».', 'Required (wâjib), with this version of Ibn Masʿûd. The index finger is raised at “lâ ilâha” and lowered at “illâ Llâh”.'], ['Sunna ; la version de ʿUmar est préférée. L’avis le plus courant est de remuer l’index.', 'Sunnah; ʿUmar’s version is preferred. The most common view is to move the index finger.'], ['Le dernier est un pilier ; la version d’Ibn ʿAbbâs est préférée. On pointe l’index sans le remuer.', 'The final one is a pillar; Ibn ʿAbbâs’s version is preferred. The index finger is pointed without moving it.'], ['Le dernier est un pilier, avec cette version d’Ibn Masʿûd. On pointe l’index sans le remuer.', 'The final one is a pillar, with this version of Ibn Masʿûd. The index finger is pointed without moving it.']],
   ibrahim: [['Sunna dans la dernière assise.', 'Sunnah in the final sitting.'], ['Sunna dans la dernière assise.', 'Sunnah in the final sitting.'], ['La prière sur le Prophète est un pilier ; cette forme complète est la meilleure.', 'Sending prayers on the Prophet is a pillar; this full form is best.'], ['La prière sur le Prophète est un pilier selon l’avis retenu.', 'Sending prayers on the Prophet is a pillar according to the adopted view.']],
@@ -136,9 +137,9 @@ const K = {
   surah: { t: ['Sourate', 'Surah'], f: 'stand', p: ['Toujours debout, récite une sourate après Al-Fâtiha.', 'Still standing, recite a surah after Al-Fâtiha.'], dv: 'surah' },
   ruku: { t: 'Rukûʿ', f: 'ruku', p: ['Incline-toi, le dos droit, les mains sur les genoux, le regard vers le sol.', 'Bow with a straight back, hands on your knees, eyes toward the ground.'], lead: ['En t’inclinant', 'As you bow'], say: [['ruku', 3]], dv: 'ruku' },
   rise: { t: ['Se relever du Rukûʿ', 'Rising from Rukûʿ'], f: 'side', p: ['Redresse-toi complètement et marque un temps d’arrêt.', 'Stand up fully and pause for a moment.'], say: [['rafa', 0, ['En te relevant', 'As you rise']], ['hamd', 0, ['Une fois debout', 'Once upright']]], dv: 'rise' },
-  sujud: { t: ['Premier Sujûd', 'First Sujûd'], f: 'sujud', p: ['Pose au sol le front et le nez, les deux paumes, les genoux et les orteils.', 'Place your forehead and nose, both palms, knees and toes on the ground.'], lead: ['En descendant', 'As you go down'], say: [['sujud', 3]], dv: 'ruku' },
+  sujud: { t: ['Premier Sujûd', 'First Sujûd'], f: 'sujud', p: ['Pose au sol le front et le nez, les deux paumes, les genoux et les orteils.', 'Place your forehead and nose, both palms, knees and toes on the ground.'], lead: ['En descendant', 'As you go down'], say: [['sujud', 3]], dv: 'sujud' },
   sit: { t: ['Assise entre les deux Sujûd', 'Sitting between the two Sujûd'], f: 'sit', p: ['Assieds-toi, le dos droit, les mains sur les cuisses.', 'Sit with a straight back, hands on your thighs.'], lead: ['En te relevant', 'As you rise'], say: [['jalsa']], dv: 'sit' },
-  sujud2: { t: ['Deuxième Sujûd', 'Second Sujûd'], f: 'sujud', p: ['Prosterne-toi une seconde fois, de la même manière.', 'Prostrate a second time, in the same way.'], lead: ['En descendant', 'As you go down'], say: [['sujud', 3]], dv: 'ruku' },
+  sujud2: { t: ['Deuxième Sujûd', 'Second Sujûd'], f: 'sujud', p: ['Prosterne-toi une seconde fois, de la même manière.', 'Prostrate a second time, in the same way.'], lead: ['En descendant', 'As you go down'], say: [['sujud', 3]], dv: 'sujud' },
   tash1: { t: ['Premier Tashahhud', 'First Tashahhud'], f: 'tash', p: ['Assis après la deuxième rakʿa. Tu te relèveras ensuite pour continuer.', 'Sitting after the second rakʿa. You will then stand up to continue.'], lead: ['En t’asseyant', 'As you sit'], say: [['tashahhud']], dv: 'tashahhud' },
   tash: { t: 'Tashahhud', f: 'tash', p: ['Dernière assise, mains sur les cuisses. On pointe l’index droit (Muslim 580) ; le moment varie selon les écoles.', 'Final sitting, hands on your thighs. The right index finger is pointed (Muslim 580); the moment varies between schools.'], lead: ['En t’asseyant', 'As you sit'], say: [['tashahhud']], dv: 'tashahhud' },
   ibrahim: { t: ['Salât Ibrâhîmiyya', 'Salât Ibrâhîmiyya'], f: 'tash', p: ['Reste assis et prie sur le Prophète.', 'Remain seated and send prayers upon the Prophet.'], say: [['ibrahim']], dv: 'ibrahim' },
@@ -343,7 +344,7 @@ const dur = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60)
 /* Invocations : Hamad ad-Durayhim, Hisn al-Muslim (hisnmuslim.com). [fichier, début, fin] en secondes :
    le début saute l'annonce du titre (« Invocation du rukûʿ, dire : ») pour ne garder que la récitation. */
 const ADHAN = [[0, 11.4], [15.1, 27], [30.4, 42.5], [46.9, 63.3], [68.3, 80.5], [85.5, 100.3], [106, 116.8], [122.8, 137.6], [144, 154.3], [160.4, 175.5], [180.9, 189.5], [190.4, 202]]; // les 12 prises de souffle de l'adhân
-const HISN = { hawla: [22, 14.95, 18.5], adhandua: [25, 3.6, 18.75], takbir: [241], bismillah: [12, 5.5, 7], wudu: [13, 7.35], istiftah: [28, .6], ruku: [33, 5.3, 7.65], rafa: [38, 5.42, 7.75], hamd: [39, .3, 3], sujud: [41, 4.85, 7.35], jalsa: [48, 7.05, 11.2], tashahhud: [52, 6.9], ibrahim: [53, 9.3], refuge: [55, 8.65] };
+const HISN = { hawla: [22, 14.95, 18.5], adhandua: [25, 3.6, 18.75], takbir: [241], bismillah: [12, 5.5, 7], wudu: [13, 7.35], istiftah: [28, .6], ruku: [33, 5.3, 7.65], rafa: [38, 5.42, 7.75], hamd: [39, .3, 3], sujud: [41, 4.85, 7.35], jalsa: [48, 7.05, 11.2], tashahhud: [52, 6.9], ibrahim: [53, 9.3, 36.95], refuge: [55, 8.65] };
 let MAN = {}, own = {}; // MAN : audio/index.json ; own : fichiers importés par l'utilisateur (IndexedDB)
 const au = new Audio(); au.preload = 'auto';
 const A = { id: null, q: [], i: 0, err: false };
@@ -353,41 +354,63 @@ const p3 = n => String(n).padStart(3, '0');
 const DIR = { alafasy: 'mishaari_raashid_al_3afaasee', husary: 'mahmood_khaleel_al-husaree' };
 const CUT = {"alafasy":{"1":[0.1,6.17,12.21,17.74,22.31,26.89,33.54,39.08,51.9],"103":[0.1,6.83,8.88,14.86,26.31],"108":[0.1,7.4,14.26,18.02,23.19],"109":[0.1,7.15,15.1,22.8,31.42,38.45,47.41,53.16],"110":[0.1,7.97,14.99,23.68,33.78],"112":[0.1,7.1,10.18,12.82,15.88,20.56],"113":[0.1,7.31,10.94,14.94,20.32,26.39,31.97],"114":[0.1,7.14,13.7,19.23,24.7,33.1,41.56,49.8]},"husary":{"1":[0.3,6.31,12.35,18.06,22.58,27.37,34.19,39.65,54.43],"103":[0.3,8.38,11.34,18.92,35.59],"108":[0.3,7.67,16.41,22.21,28.86],"109":[0.3,8.49,17.43,25.32,35.69,44.32,54.88,61.19],"110":[0.3,8.51,17.51,30.1,45.51],"112":[0.3,8.65,14.32,19.15,24.83,31.8],"113":[0.3,8.46,14.54,19.62,27.68,36.81,44.29],"114":[0.3,8.74,16.4,21.18,26.22,35.89,46.37,53.75]}};
 const srcs = id => {
-  if (id.startsWith('adhan') && id !== 'adhandua') { const l = ADHAN.map(([a, b]) => ({ u: 'https://cdn.aladhan.com/audio/adhans/a8.mp3', a, b })); return id === 'adhan' ? l : [l[+id.slice(6)]]; }
-  if (id[0] === 'q' || id === 'taawwudh') { const s = id === 'taawwudh' ? 1 : +id.slice(1), t = CUT[S.reciter][s], u = `https://download.quranicaudio.com/quran/${DIR[S.reciter]}/${p3(s)}.mp3`, l = t.slice(0, -1).map((a, i) => ({ u, a, b: t[i + 1] })); return s > 1 ? l : id === 'q1' ? l.slice(1) : l.slice(0, 1); }
+  if (id.startsWith('adhan') && id !== 'adhandua') { const l = ADHAN.map(([a, b]) => ({ u: 'api/adhan.mp3', a, b })); return id === 'adhan' ? l.map((x, i) => ({ ...x, full: 1, b: l[i + 1]?.a || x.b })) : [l[+id.slice(6)]]; }
+  if (id[0] === 'q' || id === 'taawwudh') { const s = id === 'taawwudh' ? 1 : +id.slice(1), t = CUT[S.reciter][s], u = `https://download.quranicaudio.com/quran/${DIR[S.reciter]}/${p3(s)}.mp3`, l = t.slice(0, -1).map((a, i) => ({ u, a, b: t[i + 1], full: id !== 'taawwudh' })); return s > 1 ? l : id === 'q1' ? l.slice(1) : l.slice(0, 1); }
   if (own[id]) return [own[id]];
   if (MAN[id]) return [/^https:/.test(MAN[id]) ? MAN[id] : 'audio/' + MAN[id]];
   return HISN[id] ? [{ u: `https://www.hisnmuslim.com/audio/ar/${HISN[id][0]}.mp3`, a: HISN[id][1] || 0, b: HISN[id][2] }] : null;
 };
-const seg_ = () => { const q = A.q[A.i]; return q && q.u ? q : { u: q, a: 0 }; }; // extrait en cours
-const load = () => { const g = seg_(); A.cut = false; au.src = g.a || g.b ? `${g.u}#t=${g.a}` : g.u; au.defaultPlaybackRate = au.playbackRate = S.rate; au.play().catch(e => { if (e.name === 'NotAllowedError') sync(); }); };
+const seg_ = () => { const q = A.q[A.i]; return q && q.u ? q : { u: q, a: 0 }; }; // extrait demandé
+/* Découpe exacte. Les fichiers source commencent par une annonce du titre et une image de 150 Ko : un téléphone qui « saute » au bon endroit
+   se trompe de plusieurs secondes et fait entendre des mots en trop. On ne lui donne donc que les trames MP3 de l'extrait, jamais le reste.
+   full : suite de versets d'une même prise. Le morceau va alors jusqu'à la fin du fichier, pour enchaîner sans coupure. */
+const FILES = {}, CLIPS = {};
+const mp3 = u => FILES[u] ||= fetch(u, { signal: AbortSignal.timeout?.(20000) }).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(buf => {
+  const d = new Uint8Array(buf), at = [], KB = [[0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160], [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]];
+  const len = i => { // longueur de la trame MPEG couche III qui commence en i, ou 0
+    if (d[i] !== 255 || (d[i + 1] & 0xe6) !== 0xe2) return 0; const v = d[i + 1] >> 3 & 3, k = d[i + 2] >> 4, f = d[i + 2] >> 2 & 3; if (v === 1 || !k || k === 15 || f === 3) return 0;
+    const v1 = v === 3, sr = [44100, 48000, 32000][f] / (v1 ? 1 : v === 2 ? 2 : 4); dur = (v1 ? 1152 : 576) / sr; return Math.floor((v1 ? 144 : 72) * KB[+v1][k] * 1000 / sr) + (d[i + 2] >> 1 & 1); };
+  let dur = 0, i = d[0] === 73 && d[1] === 68 && d[2] === 51 ? 10 + (d[6] << 21 | d[7] << 14 | d[8] << 7 | d[9]) : 0;
+  while (i + 4 < d.length) { const n = len(i); if (n && (i + n + 4 >= d.length || len(i + n) || at.length)) { at.push(i); i += n; } else i++; }
+  if (!at.length) throw Error('mp3'); at.push(Math.min(i, d.length)); return { buf, at, dur };
+}).catch(e => { delete FILES[u]; throw e; });
+async function clip(g) { // → { u, a, b, base } prêt à jouer depuis 0, base = instant du fichier source
+  if (!g.b && !g.a && !/^https:/.test(g.u)) return { ...g, base: 0 }; const k = `${g.u} ${g.a} ${g.full ? '' : g.b}`; const { buf, at, dur } = await mp3(g.u), n = at.length - 1;
+  const x = Math.max(0, Math.min(n - 1, Math.floor(g.a / dur))), y = g.full || !g.b ? n : Math.min(n, Math.ceil(g.b / dur) + 1);
+  CLIPS[k] ||= URL.createObjectURL(new Blob([buf.slice(at[x], at[y])], { type: 'audio/mpeg' })); const base = x * dur;
+  return { u: CLIPS[k], a: 0, b: g.full ? g.b - base : 0, base };
+}
+const quiet = () => quiet.u ||= (() => { const w = new Uint8Array(844).fill(128), h = new DataView(w.buffer), S4 = (o, x) => [...x].forEach((c, i) => h.setUint8(o + i, c.charCodeAt())); S4(0, 'RIFF'); h.setUint32(4, 836, true); S4(8, 'WAVEfmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true); h.setUint32(24, 8000, true); h.setUint32(28, 8000, true); h.setUint16(32, 1, true); h.setUint16(34, 8, true); S4(36, 'data'); h.setUint32(40, 800, true); return URL.createObjectURL(new Blob([w], { type: 'audio/wav' })); })();
+const load = async () => {
+  const t = A.tk = (A.tk || 0) + 1; A.cut = false; A.wait = true; A.g = null;
+  if (!A.free) { A.free = true; au.src = quiet(); au.play().catch(() => {}); } // iPhone : le son s'autorise pendant le toucher, avant le téléchargement
+  let g; try { g = await clip(seg_()); } catch { if (t === A.tk) { A.wait = false; A.err = true; sync(); } return; }
+  if (t !== A.tk || !A.q.length) return; A.g = g; A.wait = false; au.src = g.u; au.defaultPlaybackRate = au.playbackRate = S.rate; au.play().catch(e => { if (e.name === 'NotAllowedError') { A.free = false; sync(); } });
+  const n = A.q[A.i + 1]; if (n?.u && !n.full) clip(n).catch(() => {});
+};
 function play(id, restart) {
-  if (A.id === id && !restart && !A.err && A.q.length) { au.paused ? au.play().catch(() => {}) : au.pause(); return; }
+  if (A.id === id && !restart && !A.err && A.q.length) { if (A.wait) return stopAudio(); au.paused ? au.play().catch(() => {}) : au.pause(); return; }
   const q = srcs(id); if (!q) return; Object.assign(A, { id, q, i: 0, err: false }); load(); sync();
 }
-const stopAudio = () => { au.pause(); A.id = null; A.q = []; sync(); };
-const stop = () => { TTS.stop(); stopAudio(); };
-au.onloadedmetadata = () => { const g = seg_(); if (g.a && Math.abs(au.currentTime - g.a) > .3) au.currentTime = g.a; };
-setInterval(() => { const g = seg_(); if (g.b && !au.paused && !A.cut && au.currentTime >= g.b) { const n = A.q[A.i + 1]; if (n && n.u === g.u && Math.abs(n.a - g.b) < .5) { A.i++; sync(); } else { A.cut = true; au.pause(); au.onended(); } } }, 40); // fin d'extrait
-au.onended = () => { if (A.i < A.q.length - 1) { A.i++; load(); } else { A.i = 0; if (S.loop) load(); else { A.q = []; } } sync(); };
+const stopAudio = () => { A.tk = (A.tk || 0) + 1; A.wait = false; au.pause(); A.id = null; A.q = []; sync(); };
+const stop = stopAudio;
+setInterval(() => { const g = A.g; if (!g?.b || au.paused || A.cut || au.currentTime < g.b) return; const q = seg_(), n = A.q[A.i + 1]; // fin d'un verset
+  if (q.full && n?.u === q.u && Math.abs(n.a - q.b) < .5) { A.i++; A.g = { ...g, a: n.a - g.base, b: n.b - g.base }; sync(); } else { A.cut = true; au.pause(); au.onended(); } }, 40);
+au.onended = () => { if (A.wait || !A.g) return; if (A.i < A.q.length - 1) { A.i++; load(); } else { A.i = 0; if (S.loop) load(); else { A.q = []; } } sync(); };
 au.onplay = au.onpause = au.onplaying = () => sync(); au.ontimeupdate = () => sync();
-au.onerror = () => { if (A.id) { A.err = true; sync(); } };
+au.onerror = () => { if (A.id && A.g) { A.err = true; sync(); } };
 function sync() {
   document.querySelectorAll('[data-p]').forEach(e => {
-    const me = e.dataset.p === A.id, on = me && A.q.length && !au.paused && !A.err, b = e.querySelector('.pl'); if (!b) return;
-    const lb = on ? 'pause' : 'play', tx = on ? 'Pause' : me && A.q.length && au.currentTime > seg_().a + .05 && !A.err ? L('Reprendre', 'Resume') : L('Écouter', 'Listen');
+    const me = e.dataset.p === A.id, g = A.g || { a: 0 }, on = me && A.q.length && (A.wait || !au.paused) && !A.err, b = e.querySelector('.pl'); if (!b) return;
+    const lb = on ? 'pause' : 'play', tx = on ? 'Pause' : me && A.q.length && au.currentTime > g.a + .05 && !A.err ? L('Reprendre', 'Resume') : L('Écouter', 'Listen');
     if (b.dataset.s !== lb + tx) { b.dataset.s = lb + tx; b.innerHTML = ic(lb) + tx; }
-    e.querySelector('.bar i').style.width = me && A.q.length && au.duration ? Math.max(0, 100 * (A.i + (au.currentTime - seg_().a) / ((seg_().b || au.duration) - seg_().a)) / A.q.length) + '%' : 0;
+    e.querySelector('.bar i').style.width = me && A.q.length && au.duration ? Math.max(0, 100 * (A.i + (au.currentTime - g.a) / ((g.b || au.duration) - g.a)) / A.q.length) + '%' : 0;
     e.querySelector('.er').hidden = !(me && A.err);
   });
   document.querySelectorAll('[data-sg]').forEach(e => { const m = /^adhan(?:\.(\d+))?$/.exec(A.id || ''); e.classList.toggle('on', !!m && !!A.q.length && !A.err && e.dataset.sg.split(',').includes(m[1] || String(A.i))); });
   document.querySelectorAll('[data-vs]').forEach(e => { const s = e.dataset.vs, me = A.id === 'q' + s && A.q.length && !A.err; e.querySelectorAll('[data-v]').forEach(v => v.classList.toggle('on', me && +v.dataset.v === A.i + (s === '1' ? 1 : 0))); });
 }
-const TTS = { get v() { return window.speechSynthesis?.getVoices().find(v => /^ar\b/i.test(v.lang)); },
-  say(id) { const y = speechSynthesis; if (y.speaking) return y.cancel(); const u = new SpeechSynthesisUtterance(D[id][0]); u.voice = this.v; u.lang = this.v.lang; u.rate = .8 * S.rate; u.onend = () => { if (S.loop && TTS.on) TTS.say(id); }; TTS.on = true; stopAudio(); y.speak(u); },
-  stop() { this.on = false; window.speechSynthesis?.cancel(); } };
-const tts = id => `<div class="player"><div class="row"><button class="pl" data-a="tts" data-v="${id}">${ic('play')}${L('Écouter', 'Listen')}</button><button class="tb" data-a="addAudio" data-v="${id}" aria-label="${L('Ajouter un enregistrement', 'Add a recording')}">${ic('add')}</button></div><p class="sm dim">${L('Voix de synthèse de ton appareil, pas un récitateur. Tu peux ajouter un enregistrement avec +.', 'Your device’s synthetic voice, not a reciter. You can add a recording with +.')}</p></div>`;
-const player = id => !srcs(id) && TTS.v ? tts(id) : srcs(id) ? `<div class="player" data-p="${id}"><div class="row"><button class="pl" data-a="play" data-v="${id}">${ic('play')}${L('Écouter', 'Listen')}</button>
+const player = id => srcs(id) ? `<div class="player" data-p="${id}"><div class="row"><button class="pl" data-a="play" data-v="${id}">${ic('play')}${L('Écouter', 'Listen')}</button>
 <button class="tb" data-a="replay" data-v="${id}" aria-label="${L('Réécouter depuis le début', 'Replay from start')}">${ic('re')}</button><button class="tb" data-a="loop" aria-pressed="${S.loop}" aria-label="${L('Répéter en boucle', 'Repeat')}">${ic('loop')}</button></div><div class="row">${[.75, 1, 1.25].map(r => `<button class="tb" style="flex:1" data-a="rate" data-v="${r}" aria-pressed="${S.rate === r}" aria-label="${L('Vitesse', 'Speed')} ${r}">${r}×</button>`).join('')}</div><div class="bar"><i></i></div><p class="er bad sm" hidden>${L('Audio injoignable. Vérifie ta connexion puis réessaie.', 'Audio unreachable. Check your connection and try again.')}</p></div>`
   : `<div class="player"><div class="row"><span class="grow sm dim" style="padding-left:6px">${L('Audio à ajouter : aucun enregistrement disponible.', 'Audio to be added: no recording available.')}</span><button class="b s" data-a="addAudio" data-v="${id}">${ic('add')}${L('Ajouter', 'Add')}</button></div></div>`;
 const idb = fn => new Promise((ok, ko) => { const o = indexedDB.open('salah-guide', 1); o.onupgradeneeded = () => o.result.createObjectStore('audio'); o.onerror = ko; o.onsuccess = () => { const t = o.result.transaction('audio', 'readwrite'), r = fn(t.objectStore('audio')); t.oncomplete = () => ok(r.result); t.onerror = ko; }; });
@@ -518,10 +541,10 @@ const cuesOf = id => { // [{ ar, tl, src }]
 const IM = {
   el: new Audio(), el2: new Audio(), t: 0, on: false, cue: null, ph: '',
   unlock() { // iPhone : le son doit être autorisé pendant le toucher
-    if (!this.nil) { const w = new Uint8Array(844).fill(128), h = new DataView(w.buffer), S4 = (o, x) => [...x].forEach((c, i) => h.setUint8(o + i, c.charCodeAt())); S4(0, 'RIFF'); h.setUint32(4, 836, true); S4(8, 'WAVEfmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true); h.setUint32(24, 8000, true); h.setUint32(28, 8000, true); h.setUint16(32, 1, true); h.setUint16(34, 8, true); S4(36, 'data'); h.setUint32(40, 800, true); this.nil = URL.createObjectURL(new Blob([w], { type: 'audio/wav' })); }
-    for (const e of [this.el, this.el2]) { e.onerror = null; e.pre = ''; e.src = this.nil; e.play().catch(() => {}); } if (TTS.v) speechSynthesis.speak(new SpeechSynthesisUtterance(' '));
+    this.nil = quiet();
+    for (const e of [this.el, this.el2]) { e.onerror = null; e.pre = ''; e.src = this.nil; e.play().catch(() => {}); }
   },
-  stop() { this.t++; this.on = false; this.el.pause(); this.el2.pause(); if (this.syn) window.speechSynthesis?.cancel(); this.syn = false; this.ph = ''; },
+  stop() { this.t++; this.on = false; this.el.pause(); this.el2.pause(); this.ph = ''; },
   /* Toute la prière mise à plat, phrase par phrase : { s: étape, ar, tl, src, label } */
   plan() {
     const g = G(), o = []; steps(P.find(x => x.id === g.p).r, g.sc).forEach((s, i) => {
@@ -559,7 +582,7 @@ const IM = {
       const b = e.getBoundingClientRect(); if (e.isConnected && G()?.li === li && Date.now() > (this.free || 0) && (b.top < 64 || b.bottom > innerHeight - 127)) this.mark(pl, li, 2); }, 700);
     scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
   },
-  jump(li) { stop(); this.t++; this.el.pause(); if (this.syn) window.speechSynthesis?.cancel(); this.syn = false; this.free = 0; const pl = this.plan(); G().ready = 1; this.mark(pl, Math.max(0, Math.min(pl.length - 1, li)), true); if (this.on) this.run(); else this.move(pl, G().li); },
+  jump(li) { stop(); this.t++; this.el.pause(); this.free = 0; const pl = this.plan(); G().ready = 1; this.mark(pl, Math.max(0, Math.min(pl.length - 1, li)), true); if (this.on) this.run(); else this.move(pl, G().li); },
   move(pl, li) { // le personnage fait le geste quand l'étape commence (salâm : un côté par phrase)
     const i = pl[li].s, f = $(`.lv [data-s="${i}"]`)?.querySelectorAll('[data-mv]') || [], n = li - pl.findIndex(c => c.s === i); mv(f[n]);
     const st = steps(P.find(x => x.id === G().p).r, G().sc); if (!n && st[i + 1]) preMv(moveOf(K[st[i].k].f, K[st[i + 1].k].f));
@@ -570,19 +593,19 @@ const IM = {
   tick: ms => new Promise(ok => setTimeout(ok, ms)),
   async wait(sec, t) { const t0 = performance.now(); for (;;) { const x = (performance.now() - t0) / 1000; if (t !== this.t) throw 0; if (x >= sec) return; this.bar(x / sec); await this.tick(50); } },
   /* Prépare l'extrait suivant dans le second lecteur, déjà calé au bon instant : l'enchaînement est immédiat. */
-  prep(g) { const e = this.el2, k = g && g.u + '#t=' + (g.a || 0); if (!g || e.pre === k) return; e.pause(); e.pre = k; e.onerror = () => { e.pre = ''; }; e.preload = 'auto'; e.src = g.a ? k : g.u; e.load(); },
+  prep(g) { const e = this.el2; if (!g || e.pre === g.u) return; e.pause(); e.pre = g.u; e.onerror = () => { e.pre = ''; }; e.preload = 'auto'; e.src = g.u; e.load(); },
   /* Joue un extrait ; renvoie sa durée réelle, ou 0 s'il est injoignable (la prière continue quand même). */
   async play(c, t, nx) {
-    const g = c.src; if (!g) return this.speak(c, t); const k = g.u + '#t=' + (g.a || 0); let bad = false;
-    const run = this.el, flow = !run.paused && run.on_ === g.u && g.a && Math.abs(run.currentTime - g.a) < 1.5; // même fichier déjà en lecture : on laisse couler
-    if (!flow) { run.pause(); if (this.el2.pre === k) { this.el = this.el2; this.el2 = run; run.pre = ''; } }
-    const e = this.el; e.onerror = () => { bad = true; };
-    if (!flow) {
-      e.onloadedmetadata = () => { if (g.a && Math.abs(e.currentTime - g.a) > .3) e.currentTime = g.a; };
-      if (e.pre !== k) e.src = g.a ? k : g.u; else if (e.readyState && Math.abs(e.currentTime - g.a) > .3) e.currentTime = g.a;
-      e.pre = ''; e.on_ = g.u; e.defaultPlaybackRate = e.playbackRate = S.rate; e.play().catch(x => { if (x.name !== 'AbortError') bad = true; });
+    const r = c.src; if (!r) return 0; let bad = false, g;
+    const run = this.el, flow = r.full && !run.paused && run.on_ === r.u && Math.abs(run.currentTime + run.base - r.a) < 1.5; // même prise déjà en lecture : on laisse couler
+    if (flow) g = { a: r.a - run.base, b: r.b - run.base };
+    else {
+      run.pause(); try { g = await clip(r); } catch { if (t !== this.t) throw 0; return 0; } if (t !== this.t) throw 0;
+      if (this.el2.pre === g.u) { this.el = this.el2; this.el2 = run; run.pre = ''; }
     }
-    const flows = S.sync && nx && nx.u === g.u && g.b && nx.a >= g.b && nx.a - g.b < 1.5; if (!flows && nx) this.prep(nx);
+    const e = this.el; e.onerror = () => { bad = true; };
+    if (!flow) { if (e.pre !== g.u) e.src = g.u; e.pre = ''; e.on_ = r.u; e.base = g.base; e.defaultPlaybackRate = e.playbackRate = S.rate; e.play().catch(x => { if (x.name !== 'AbortError') bad = true; }); }
+    const flows = S.sync && nx && r.full && nx.full && nx.u === r.u && nx.a >= r.b && nx.a - r.b < 1.5; if (!flows && nx) clip(nx).then(x => { if (t === this.t && this.el === e) this.prep(x); }, () => {});
     let last = -1, still = performance.now();
     for (;;) {
       await this.tick(25); if (t !== this.t) throw 0; const now = performance.now(), end = g.b || e.duration;
@@ -591,10 +614,6 @@ const IM = {
       if (e.ended || (g.b && e.currentTime >= g.b)) { if (!flows) e.pause(); return (end - g.a) / S.rate; }
       if (end) this.bar((e.currentTime - g.a) / (end - g.a));
     }
-  },
-  async speak(c, t) { // salâm : voix de synthèse de l'appareil si elle existe
-    if (!TTS.v || c.mute) return 0; this.syn = true; const u = new SpeechSynthesisUtterance(c.ar), t0 = performance.now(); let done = false; u.voice = TTS.v; u.lang = TTS.v.lang; u.rate = .8 * S.rate; u.onend = u.onerror = () => { done = true; }; speechSynthesis.speak(u);
-    while (!done && performance.now() - t0 < 9000) { await this.tick(50); if (t !== this.t) throw 0; } return (performance.now() - t0) / 1000;
   },
   async run() {
     const t = ++this.t; this.el.pause(); if (!this.on) return this.show(''); const pl = this.plan(); let li = this.at(pl);
@@ -755,7 +774,7 @@ const dlg = h => { const d = $('#dlg'); d.innerHTML = h; if (!d.open) d.showModa
 const startP = (p, m) => { S.sess = { p, m, i: 0, sc: S.school, ov: {} }; autoOn = m === 'f' && S.auto; IM.on = m === 'i'; if (IM.on) { stop(); IM.unlock(); } save(); go('guide'); };
 const ACT = {
   back() { trail > 0 ? history.back() : go(UP[route().p] || 'accueil'); trail = Math.max(-1, trail - 2); },
-  go, tts(id) { speechSynthesis.speaking ? TTS.stop() : TTS.say(id); }, play: id => { TTS.stop(); play(id); }, replay: id => play(id, true),
+  go, play: id => play(id), replay: id => play(id, true),
   loop() { S.loop = !S.loop; save(); document.querySelectorAll('[data-a=loop]').forEach(b => b.setAttribute('aria-pressed', S.loop)); },
   rate(v) { S.rate = +v; au.defaultPlaybackRate = au.playbackRate = S.rate; save(); document.querySelectorAll('[data-a=rate]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === S.rate)); },
   addAudio(id) { const f = $('#file'); f.value = ''; f.onchange = async () => { const b = f.files[0]; if (!b) return; if (b.size > 2e7) return toast(L('Fichier trop lourd (20 Mo maximum).', 'File too large (20 MB maximum).')); if (!b.type.startsWith('audio/')) return toast(L('Ce fichier n’est pas un audio.', 'This file is not audio.')); own[id] = URL.createObjectURL(b); let ok = true; try { await idb(s => s.put(b, id)); } catch { ok = false; } render(true); toast(ok ? L('Audio ajouté sur cet appareil.', 'Audio added on this device.') : L('Audio ajouté pour cette visite seulement.', 'Audio added for this visit only.')); }; f.click(); },
@@ -846,5 +865,4 @@ render(); if (route().p === 'guide') wakeOn(); refreshMosque(); // au rechargeme
   try { const ks = await idb(s => s.getAllKeys()); for (const k of ks) own[k] = URL.createObjectURL(await idb(s => s.get(k))); } catch {}
   if (Object.keys(MAN).length + Object.keys(own).length) render(true);
 })();
-if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { if (['guide', 'cours'].includes(route().p) && au.paused && !IM.on) render(true); };
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
