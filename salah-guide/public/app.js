@@ -1,8 +1,8 @@
 'use strict';
 /* ───────── État et langue ───────── */
 const METH = { UOIF: 'Musulmans de France (12°)', Paris: 'Grande Mosquée de Paris (18°)', MuslimWorldLeague: 'Muslim World League', Egyptian: 'Egyptian General Authority', UmmAlQura: 'Umm al-Qura', NorthAmerica: 'ISNA', Karachi: 'Karachi', Turkey: 'Diyanet (Turquie)', MoonsightingCommittee: 'Moonsighting Committee', Dubai: 'Dubai', Qatar: 'Qatar', Kuwait: 'Kuwait', Singapore: 'Singapour' };
-const RECS = { Husary_Muallim_128kbps: ['Al-Husary, version pédagogique (lent)', 'Al-Husary, teaching version (slow)'], Husary_128kbps: 'Mahmoud Khalil Al-Husary', Alafasy_128kbps: 'Mishary Rashid Alafasy' };
-const DEF = { lang: 'fr', theme: 'dark', arS: 1, frS: 1, rate: 1, loop: false, reciter: 'Husary_Muallim_128kbps', mosque: null, mode: 'mosque', loc: null, mset: false,
+const RECS = { alafasy: 'Mishary Rashid Alafasy', husary: ['Mahmoud Khalil Al-Husary (plus lent)', 'Mahmoud Khalil Al-Husary (slower)'] };
+const DEF = { lang: 'fr', theme: 'dark', arS: 1, frS: 1, rate: 1, loop: false, reciter: 'alafasy', mosque: null, mode: 'mosque', loc: null, mset: false,
   method: 'UOIF', school: '', surah: 112, fav: [], known: [], lessons: [], done: 0, auto: false, pace: 1, gap: .7, sync: 1, surah2: 0, sess: null,
   n: { on: false, next: true, before: true, min: 10, learn: false, at: '19:00' } };
 // Données locales relues avec méfiance : type inattendu = valeur par défaut.
@@ -312,11 +312,14 @@ let MAN = {}, own = {}; // MAN : audio/index.json ; own : fichiers importés par
 const au = new Audio(); au.preload = 'auto';
 const A = { id: null, q: [], i: 0, err: false };
 const p3 = n => String(n).padStart(3, '0');
+// Chaque sourate vient d'une seule prise de son, avec son propre Bismillah : la voix ne change jamais en cours de sourate.
+// CUT : [début de la Basmala (ou de « Aʿûdhu… » pour Al-Fâtiha), début de chaque verset, fin], en secondes.
+const DIR = { alafasy: 'mishaari_raashid_al_3afaasee', husary: 'mahmood_khaleel_al-husaree' };
+const CUT = {"alafasy":{"1":[0.1,6.17,12.21,17.74,22.31,26.89,33.54,39.08,51.9],"103":[0.1,6.83,8.88,14.86,26.31],"108":[0.1,7.4,14.26,18.02,23.19],"109":[0.1,7.15,15.1,22.8,31.42,38.45,47.41,53.16],"110":[0.1,7.97,14.99,23.68,33.78],"112":[0.1,7.1,10.18,12.82,15.88,20.56],"113":[0.1,7.31,10.94,14.94,20.32,26.39,31.97],"114":[0.1,7.14,13.7,19.23,24.7,33.1,41.56,49.8]},"husary":{"1":[0.3,6.31,12.35,18.06,22.58,27.37,34.19,39.65,54.43],"103":[0.3,8.38,11.34,18.92,35.59],"108":[0.3,7.67,16.41,22.21,28.86],"109":[0.3,8.49,17.43,25.32,35.69,44.32,54.88,61.19],"110":[0.3,8.51,17.51,30.1,45.51],"112":[0.3,8.65,14.32,19.15,24.83,31.8],"113":[0.3,8.46,14.54,19.62,27.68,36.81,44.29],"114":[0.3,8.74,16.4,21.18,26.22,35.89,46.37,53.75]}};
 const srcs = id => {
-  if (id[0] === 'q') { const s = +id.slice(1), u = (a, b) => `https://everyayah.com/data/${S.reciter}/${p3(a)}${p3(b)}.mp3`; return [...(s === 1 ? [] : [u(1, 1)]), ...QURAN[s].v.map((_, i) => u(s, i + 1))]; }
+  if (id[0] === 'q' || id === 'taawwudh') { const s = id === 'taawwudh' ? 1 : +id.slice(1), t = CUT[S.reciter][s], u = `https://download.quranicaudio.com/quran/${DIR[S.reciter]}/${p3(s)}.mp3`, l = t.slice(0, -1).map((a, i) => ({ u, a, b: t[i + 1] })); return s > 1 ? l : id === 'q1' ? l.slice(1) : l.slice(0, 1); }
   if (own[id]) return [own[id]];
   if (MAN[id]) return [/^https:/.test(MAN[id]) ? MAN[id] : 'audio/' + MAN[id]];
-  if (id === 'taawwudh') return [`https://everyayah.com/data/${S.reciter === 'Alafasy_128kbps' ? S.reciter : 'Husary_128kbps'}/audhubillah.mp3`];
   return HISN[id] ? [{ u: `https://www.hisnmuslim.com/audio/ar/${HISN[id][0]}.mp3`, a: HISN[id][1] || 0, b: HISN[id][2] }] : null;
 };
 const seg_ = () => { const q = A.q[A.i]; return q && q.u ? q : { u: q, a: 0 }; }; // extrait en cours
@@ -328,7 +331,7 @@ function play(id, restart) {
 const stopAudio = () => { au.pause(); A.id = null; A.q = []; sync(); };
 const stop = () => { TTS.stop(); stopAudio(); };
 au.onloadedmetadata = () => { const g = seg_(); if (g.a && Math.abs(au.currentTime - g.a) > .3) au.currentTime = g.a; };
-setInterval(() => { const g = seg_(); if (g.b && !au.paused && !A.cut && au.currentTime >= g.b) { A.cut = true; au.pause(); au.onended(); } }, 40); // fin d'extrait
+setInterval(() => { const g = seg_(); if (g.b && !au.paused && !A.cut && au.currentTime >= g.b) { const n = A.q[A.i + 1]; if (n && n.u === g.u && Math.abs(n.a - g.b) < .5) { A.i++; sync(); } else { A.cut = true; au.pause(); au.onended(); } } }, 40); // fin d'extrait
 au.onended = () => { if (A.i < A.q.length - 1) { A.i++; load(); } else { A.i = 0; if (S.loop) load(); else { A.q = []; } } sync(); };
 au.onplay = au.onpause = au.onplaying = () => sync(); au.ontimeupdate = () => sync();
 au.onerror = () => { if (A.id) { A.err = true; sync(); } };
@@ -463,13 +466,10 @@ function autoStep() {
 }
 /* ───────── Prière guidée par la voix : écoute, puis silence pour réciter, sans toucher l'écran ───────── */
 // Longues invocations coupées aux silences de l'enregistrement : [début, fin, nombre de morceaux de texte séparés par « ، »]
-// Début et fin réels de la voix dans chaque verset (silences des fichiers mesurés), pour enchaîner sans blanc. 0 = jusqu'au bout
-const TRIM = {"Husary_Muallim_128kbps":{"1":[[0.22,4.4],[0.17,4.59],[0.19,3.21],[0.15,3.23],[0.16,5.55],[0.11,3.98],[0.22,18.16]],"103":[[0.1,1.58],[0.11,7.44],[0.11,19.02]],"108":[[0,6.56],[0,4.29],[0.09,5.46]],"109":[[0,6.06],[0,5.73],[0,8.6],[0,6.97],[0,9.18],[0,4.71]],"110":[[0.17,6.99],[0.18,10.7],[0.11,15.37]],"112":[[0.07,3.6],[0.08,3.02],[0.14,3.87],[0,5.15]],"113":[[0.12,4.6],[0.14,4.09],[0.19,6.13],[0.1,6.81],[0.12,5.94]],"114":[[0.15,4.96],[0.13,2.99],[0.07,3.3],[0,6.59],[0.08,7.07],[0.13,10.5]]},"Husary_128kbps":{"1":[[0,0],[0.64,6.25],[0.09,4.38],[0.11,4.42],[0.28,0],[0.25,0],[0.36,0]],"103":[[0.1,2.26],[0.29,6.55],[0.79,17.31]],"108":[[0.14,8.29],[0,5.4],[0,6.45]],"109":[[1.04,8.92],[0.29,7.32],[0.58,10.05],[0.32,8.2],[0.14,10.02],[0.46,6.62]],"110":[[0.85,8.81],[0.61,12.58],[0.32,15.58]],"112":[[0.76,5.59],[0.6,4.86],[0.39,5.68],[0.14,6.96]],"113":[[0.54,6.27],[0.33,5.18],[0,0],[0.33,9.07],[0.24,7.57]],"114":[[0.4,7.74],[0.15,0],[0.23,0],[0.3,0],[0.54,10.31],[0.55,7.78]]},"Alafasy_128kbps":{"1":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"103":[[0,0],[0,5.72],[0,11.25]],"108":[[0.08,6.6],[0,3.39],[0,4.97]],"109":[[0,7.5],[0,0],[0,0],[0,6.65],[0,0],[0,5.55]],"110":[[0.11,6.87],[0,0],[0,9.9]],"112":[[0,0],[0,0],[0,0],[0,4.48]],"113":[[0,0],[0,0],[0,0],[0,0],[0,5.38]],"114":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,8.04]]}};
-const trim = u => { const m = /\/data\/(\w+)\/(\d{3})(\d{3})\.mp3$/.exec(u), x = m && TRIM[m[1]]?.[+m[2]]?.[m[3] - 1]; return x ? { u, a: x[0], b: x[1] } : { u, a: 0 }; };
 const SEG = { istiftah: [[.6, 3.6, 1], [4.3, 6.5, 1], [6.8, 9.3, 1], [9.6, 12.2, 1]], tashahhud: [[6.9, 12.9, 1], [13.6, 18.8, 1], [19.55, 24.35, 1], [24.85, 33.3, 2]],
   ibrahim: [[9.3, 13.75, 1], [14.7, 22.5, 2], [23.85, 28.6, 1], [29.4, 36.9, 2]], refuge: [[8.65, 12.35, 1], [13.45, 15.85, 1], [16.7, 19.9, 1], [20.45, 23.7, 1]] };
 const cuesOf = id => { // [{ ar, tl, src }]
-  if (id[0] === 'q') { const n = id.slice(1), q = srcs(id), v = QURAN[n].v.map((x, i) => [x[0], TL[n][i]]); if (n !== '1') v.unshift([QURAN[1].v[0][0], TL[1][0]]); return v.map(([ar, tl], i) => ({ ar, tl, src: S.sync ? trim(q[i]) : { u: q[i], a: 0 } })); }
+  if (id[0] === 'q') { const n = id.slice(1), q = srcs(id), v = QURAN[n].v.map((x, i) => [x[0], TL[n][i]]); if (n !== '1') v.unshift([QURAN[1].v[0][0], TL[1][0]]); return v.map(([ar, tl], i) => ({ ar, tl, src: q[i] })); }
   const [ar, tl] = D[id], q = srcs(id), one = q && (q[0].u ? q[0] : { u: q[0], a: 0 });
   if (!SEG[id] || !q || !q[0].u) return [{ ar, tl, src: one, id }];
   const a = ar.split('، '), t = tl.split(/[,.] /); let i = 0;
@@ -658,7 +658,7 @@ V.sources = () => `${top_(L('Sources et écoles juridiques', 'Sources and school
 <div class="g12"><h2>${L('Mon école', 'My school')}</h2>${sel('school', L('Sert à adapter le guide et à mettre en avant la position correspondante', 'Used to adapt the guide and highlight the matching position'), [['', L('Non précisée', 'Not specified')], ...Object.entries(SCH)], S.school)}<p class="sm dim">${L('Les quatre écoles sont reconnues. Une différence entre elles n’est pas une erreur.', 'All four schools are recognised. A difference between them is not a mistake.')}</p></div>
 <div class="g8">${Object.keys(DIV).map(k => divs(k).replace(/<summary>.*?<\/summary>/, `<summary>${T(k === 'wudu' ? LES[0].t : (K[k === 'tashahhud' ? 'tash' : k] || {}).t)}</summary>`)).join('')}</div>
 <div class="g12"><h2>${L('Textes', 'Texts')}</h2><dl><div><dt>${L('Coran', 'Qurʾan')}</dt><dd>${L('Texte uthmani, lecture Hafs. Traduction française de Muhammad Hamidullah.', 'Uthmani script, Hafs reading. English translation: Saheeh International.')}</dd></div>${Object.entries(D).map(([k, d]) => `<div><dt>${d[1].split(/[.,]/)[0]}</dt><dd>${T(d[3])}</dd></div>`).join('')}<div><dt>${L('Sourate dans les deux premières rakʿât seulement', 'Surah only in the first two rakʿât')}</dt><dd>Bukhârî 776</dd></div></dl></div>
-<div class="g12"><h2>${L('Services', 'Services')}</h2><dl><div><dt>${L('Horaires des mosquées', 'Mosque times')}</dt><dd><a href="https://mawaqit.net" target="_blank" rel="noopener">Mawaqit</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></dd></div><div><dt>${L('Récitations du Coran', 'Qurʾan recitations')}</dt><dd><a href="https://everyayah.com" target="_blank" rel="noopener">EveryAyah</a></dd></div><div><dt>${L('Invocations', 'Supplications')}</dt><dd>${L('Voix de Hamad ad-Durayhim,', 'Voice of Hamad ad-Durayhim,')} <a href="https://www.hisnmuslim.com" target="_blank" rel="noopener">Hisn al-Muslim</a></dd></div><div><dt>${L('Horaires calculés', 'Calculated times')}</dt><dd>adhan-js</dd></div></dl></div>`;
+<div class="g12"><h2>${L('Services', 'Services')}</h2><dl><div><dt>${L('Horaires des mosquées', 'Mosque times')}</dt><dd><a href="https://mawaqit.net" target="_blank" rel="noopener">Mawaqit</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></dd></div><div><dt>${L('Récitations du Coran', 'Qurʾan recitations')}</dt><dd><a href="https://quranicaudio.com" target="_blank" rel="noopener">QuranicAudio</a></dd></div><div><dt>${L('Invocations', 'Supplications')}</dt><dd>${L('Voix de Hamad ad-Durayhim,', 'Voice of Hamad ad-Durayhim,')} <a href="https://www.hisnmuslim.com" target="_blank" rel="noopener">Hisn al-Muslim</a></dd></div><div><dt>${L('Horaires calculés', 'Calculated times')}</dt><dd>adhan-js</dd></div></dl></div>`;
 
 /* ───────── Navigation et actions ───────── */
 const NAV = [['accueil', 'home', ['Accueil', 'Home']], ['prieres', 'pray', ['Prières', 'Prayers']], ['apprendre', 'book', ['Apprendre', 'Learn']], ['qibla', 'comp', 'Qibla'], ['profil', 'user', ['Profil', 'Profile']]];
