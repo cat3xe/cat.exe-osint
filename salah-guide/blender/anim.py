@@ -1,5 +1,5 @@
 import sys,math,time
-A=sys.argv[:];sys.argv=['x','.','x','1','1'];src=open('/tmp/claude-0/s/533417556864/scratchpad/perso.py').read();exec(src[:src.index("S0=lambda")])
+A=sys.argv[:];sys.argv=['x','.','x','1','1'];src=open('perso.py').read();exec(src[:src.index("S0=lambda")])
 def setup(PX,SPP,th=2):
     s=bpy.context.scene;s.render.engine='CYCLES';s.cycles.samples=SPP;s.cycles.use_denoising=True;s.cycles.max_bounces=4;s.render.film_transparent=True;s.render.resolution_x=PX;s.render.resolution_y=round(PX*.79);s.render.threads_mode='FIXED';s.render.threads=th
     w=bpy.data.worlds.new('w');s.world=w;w.use_nodes=True

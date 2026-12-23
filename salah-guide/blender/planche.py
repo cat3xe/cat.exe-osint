@@ -1,6 +1,6 @@
 import re,os
 from PIL import Image
-O='/home/user/cat.exe-osint/salah-guide/public/img/';os.makedirs(O,exist_ok=True);G={}
+O='../public/img/';os.makedirs(O,exist_ok=True);G={}
 for f in os.listdir('r4'):
     m=re.match(r'(.+)_(\d+)\.png',f)
     if m:G.setdefault(m[1],{})[int(m[2])]=f

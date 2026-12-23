@@ -18,3 +18,5 @@ Apprends. Récite. Prie. Application web mobile (HTML, CSS, JS), sans compilatio
 - **Audio des invocations** : lu depuis hisnmuslim.com (extraits définis dans `HISN`, `app.js`). Pour le remplacer, ou pour ajouter le salâm : déposer les fichiers dans `public/audio/` et les déclarer dans `public/audio/index.json`, par exemple `{"takbir":"takbir.mp3"}`. Identifiants : takbir, istiftah, taawwudh, ruku, rafa, hamd, sujud, jalsa, tashahhud, ibrahim, refuge, salam, bismillah, wudu. Le Coran est lu depuis everyayah.com.
 
 Le contenu religieux est à faire relire par une personne qualifiée avant une diffusion publique.
+- **Personnage 3D** : `blender/` (`pip install bpy pillow`, Python 3.13). `perso.py` contient le modèle unique et les ablutions, `anim.py` les positions de la prière et les mouvements, `planche.py` assemble les images dans `public/img/`.
+- **Appel à la prière** : textes et variantes par école dans `CALL`, `adhanOf` et `iqamaOf` (`app.js`), enregistrement lu depuis cdn.aladhan.com.
