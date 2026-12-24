@@ -1,5 +1,5 @@
 // Coquille hors ligne + affichage des notifications (obligatoire via service worker sur Android).
-const C = 'salah-guide-v10';
+const C = 'salah-guide-v11';
 const SHELL = ['./', 'app.js', 'adhan.js', 'quran.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'audio/index.json',
   'fonts/amiri-quran-arabic-400-normal.woff2', 'fonts/figtree-latin-wght-normal.woff2', 'fonts/figtree-latin-ext-wght-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));

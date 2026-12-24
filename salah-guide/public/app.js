@@ -265,31 +265,53 @@ const Mawaqit = {
   },
 };
 /* Repli OpenStreetMap : trouve de vraies mosquées (nom, adresse, position) mais ne connaît aucun horaire. */
+const nap = () => new Promise(k => setTimeout(k, 1000)); // 1 requête par seconde au plus (règle de Nominatim)
 const Osm = {
   async q(p) {
     const a = await Mawaqit.get('https://nominatim.openstreetmap.org/search?' + new URLSearchParams({ format: 'jsonv2', extratags: 1, addressdetails: 1, limit: 40, 'accept-language': S.lang, ...p }));
     return a.filter(m => m.type === 'place_of_worship' && m.extratags?.religion === 'muslim').map(m => ({ id: 'osm' + m.osm_type + m.osm_id, src: 'osm', name: m.name || L('Mosquée sans nom', 'Unnamed mosque'), place: m.display_name.split(', ').filter(x => x !== m.name).slice(0, 4).join(', '), lat: +m.lat, lon: +m.lon, cc: m.address?.country_code || '', tz: '', days: {}, at: Date.now() }));
   },
-  async search(w) {
-    const mq = /mosqu|masjid/i.test(w), a = await this.q({ q: mq ? w : L('mosquée ', 'mosque ') + w }); if (a.length) return a;
-    return this.around(w.replace(/\b(grande )?(mosqu[ée]e?s?|mosques?|masjid)\b( (de|du|des|d’|d'|à|of|in)\b)?/gi, ' ').trim() || w);
+  exact(w) { return this.q({ q: /mosqu|masjid/i.test(w) ? w : L('mosquée ', 'mosque ') + w }); },
+  async town(w) {
+    await nap(); w = w.replace(/\b(grande )?(mosqu[ée]e?s?|mosques?|masjid)\b( (de|du|des|d’|d'|à|of|in)\b)?/gi, ' ').trim() || w;
+    return (await Mawaqit.get('https://nominatim.openstreetmap.org/search?' + new URLSearchParams({ format: 'jsonv2', limit: 1, addressdetails: 1, featureType: 'settlement', 'accept-language': S.lang, q: w })))[0];
   },
-  /* Aucune mosquée dans la ville écrite : on la situe, puis on élargit jusqu'à trouver les plus proches. */
-  async around(w) {
-    const nap = () => new Promise(k => setTimeout(k, 1000)); await nap(); // 1 requête par seconde au plus (règle de Nominatim)
-    const t = (await Mawaqit.get('https://nominatim.openstreetmap.org/search?' + new URLSearchParams({ format: 'jsonv2', limit: 1, addressdetails: 1, featureType: 'settlement', 'accept-language': S.lang, q: w })))[0]; if (!t) return [];
-    const p = { lat: +t.lat, lon: +t.lon }; let r = [];
-    for (const d of [.12, .3, .8, 2]) { await nap(); r = await this.box(p, d); if (r.length) break; }
-    nearOf = r.length ? t.name || w : ''; return r.slice(0, 15);
-  },
+  async place(w) { return (await Mawaqit.get('https://nominatim.openstreetmap.org/search?' + new URLSearchParams({ format: 'jsonv2', limit: 1, addressdetails: 1, 'accept-language': S.lang, q: w })))[0]; },
   async near(p) { const a = await this.box(p, .12); return a.length > 2 ? a : this.box(p, .5); },
   async box(q, d) { // position arrondie à ~1 km avant envoi
     const p = { lat: +q.lat.toFixed(2), lon: +q.lon.toFixed(2) }, e = d / Math.max(.2, Math.cos(p.lat * Math.PI / 180)), a = await this.q({ q: L('mosquée', 'mosque'), viewbox: [p.lon - e, p.lat + d, p.lon + e, p.lat - d], bounded: 1 }), k = Math.PI / 180;
     return a.map(m => ({ ...m, dist: 6371e3 * Math.hypot((m.lat - q.lat) * k, (m.lon - q.lon) * k * Math.cos(q.lat * k)) })).sort((x, y) => x.dist - y.dist);
   },
 };
+/* Liste intégrée (mosquees.json) : Overture Maps, base ouverte alimentée entre autres par Meta et Microsoft. Elle couvre la France et ses voisins
+   et contient beaucoup de mosquées absentes d'OpenStreetMap. Ligne : nom, adresse, ville, code postal, pays, lat, lon, 1 = à confirmer. */
+const plain = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ı/g, 'i').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const meters = (a, b) => 111195 * Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat * Math.PI / 180));
+const Local = {
+  all: null,
+  async load() { return this.all ||= (await Mawaqit.get('mosquees.json')).map(([name, ad, city, zip, cc, lat, lon, chk]) => ({ id: `ov${lat},${lon}`, src: 'osm', name, place: [ad, [zip, city].filter(Boolean).join(' ')].filter(Boolean).join(', '), city: plain(city), key: ` ${plain(name)} ${plain(city)} ${zip}`, lat, lon, cc, chk, tz: '', days: {} })); },
+  async search(w) {
+    const l = await this.load(), q = plain(w).split(' ').filter(x => !/^(mosqu?ee?s?|mosques?|masjid|grande?|de|du|des|d|la|le|les|l|a|of|in|en)$/.test(x)); if (!q.length) return [];
+    const hit = l.filter(m => q.every(x => m.key.includes(' ' + x))), city = hit.filter(m => m.city === plain(w) || m.city === q.join(' ')), has = new Set(hit);
+    return [...city, ...hit.filter(m => !city.includes(m)), ...(city.length ? l.filter(m => !has.has(m) && city.some(c => meters(c, m) < 8000)) : [])].slice(0, 80); // une ville : ses mosquées, puis celles à moins de 8 km
+  },
+  async near(p, max) { return (await this.load()).map(m => ({ ...m, dist: meters(p, m) })).filter(m => m.dist < max).sort((a, b) => a.dist - b.dist).slice(0, 40); },
+};
+/* Réunit les deux sources sans doublon : même endroit (100 m), ou même nom à moins de 1 km. */
+const both = (a, b) => [...a, ...b.filter(m => !a.some(x => { const d = meters(x, m); return d < 100 || d < 1000 && (plain(x.name) === plain(m.name) || d < 600 && Math.min(plain(x.name).length, plain(m.name).length) > 14 && (plain(m.name).includes(plain(x.name)) || plain(x.name).includes(plain(m.name)))); }))];
+const duo = async (l, o) => { const [a, b] = await Promise.allSettled([l, o]), x = a.value || [], y = b.value || []; if (!x.length && !y.length && (a.reason || b.reason)) throw a.reason || b.reason; return both(x, y); };
+const Libre = {
+  async search(w) { const a = await duo(Local.search(w), Osm.exact(w)); return a.length ? a : this.around(w); },
+  async near(p) { return (await duo(Local.near(p, 40000), Osm.near(p))).sort((a, b) => a.dist - b.dist).slice(0, 40); },
+  /* Aucune mosquée dans la ville écrite : on la situe, puis on donne les plus proches. */
+  async around(w) {
+    const t = await Osm.town(w); if (!t) return []; const p = { lat: +t.lat, lon: +t.lon }; await nap();
+    let r = await duo(Local.near(p, 60000), Osm.box(p, .3)); if (!r.length) { await nap(); r = await Osm.box(p, 2); }
+    nearOf = r.length ? t.name || w : ''; return r.sort((a, b) => a.dist - b.dist).slice(0, 15);
+  },
+};
 let viaOsm = false, nearOf = '';
-const either = async (k, x) => { try { let a = await Mawaqit[k](x); viaOsm = false; if (!a.length && k === 'search') { a = await Osm.around(x); viaOsm = a.length > 0; } return a; } catch { const a = await Osm[k](x); viaOsm = true; return a; } };
+const either = async (k, x) => { try { let a = await Mawaqit[k](x); viaOsm = false; if (!a.length && k === 'search') { a = await Libre.search(x); viaOsm = a.length > 0; } return a; } catch { const a = await Libre[k](x); viaOsm = true; return a; } };
 const SOURCE = { search: w => either('search', w), near: p => either('near', p), detail: m => Mawaqit.detail(m) };
 let mBusy = false, mErr = false;
 async function refreshMosque(force) {
@@ -640,7 +662,7 @@ const wakeOn = async () => { try { if (!wake || wake.released) wake = await navi
 const wakeOff = () => { wake?.release?.().catch?.(() => {}); wake = null; };
 
 /* Mosquée */
-let found = null, fState = '';
+let lastQ = '', found = null, fState = '';
 V.mosquee = () => `${top_(L('Choisir ma mosquée', 'Choose my mosque'))}
 ${S.mosque ? `<div class="card g12"><div class="g4"><span class="sm dim">${L('Ma mosquée', 'My mosque')}</span><h2>${esc(S.mosque.name)}</h2><span class="sm dim">${esc(S.mosque.place)}</span>${S.mosque.days[zoneNow(S.mosque.tz).key] ? `<span class="sm dim">${S.mosque.days[zoneNow(S.mosque.tz).key].man ? L('Horaires saisis par toi, le', 'Times entered by you on') : L('Source : Mawaqit, mise à jour le', 'Source: Mawaqit, updated')} ${new Date(S.mosque.at).toLocaleString(L('fr-FR', 'en-GB'), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>` : `<span class="sm bad">${mBusy ? L('Chargement des horaires…', 'Loading times…') : S.mosque.src === 'osm' ? L('Horaires publiés indisponibles : entrée estimée par calcul.', 'Published times unavailable: start times are calculated.') : L('Horaires de cette mosquée indisponibles.', 'This mosque’s times are unavailable.')}</span>`}</div>${S.mosque.src === 'osm' ? `<button class="b s p" data-a="jam">${L('Mes heures de Jamaʿa', 'My Jamaʿa times')}</button>` : ''}<div class="two">${S.mosque.src === 'osm' ? `<button class="b s" data-a="man">${L('Heures du jour', 'Today’s times')}</button>` : `<button class="b s" data-a="refresh">${L('Actualiser', 'Refresh')}</button>`}<button class="b s" data-a="rmMosque">${L('Retirer', 'Remove')}</button></div></div>` : ''}
 <form data-f="search" class="g8"><label class="fld"><span>${L('Nom de la mosquée ou ville', 'Mosque name or city')}</span><input type="search" id="q" enterkeyhint="search" autocomplete="off" placeholder="${L('Ex. : Lyon', 'E.g. London')}"></label><div class="two"><button class="b p">${L('Rechercher', 'Search')}</button><button class="b" type="button" data-a="near">${ic('pin')}${L('Autour de moi', 'Near me')}</button></div></form>
@@ -650,9 +672,10 @@ ${S.mosque ? `<div class="card g12"><div class="g4"><span class="sm dim">${L('Ma
 const methodSel = () => `<label class="fld"><span>${L('Méthode de calcul', 'Calculation method')}</span><select id="method" data-c="method">${Object.entries(METH).map(([k, v]) => `<option value="${k}" ${S.method === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>`;
 function results() {
   if (fState === 'load') return '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
-  if (fState) return `<p class="card">${fState}</p>`; if (!found) return '';
-  return found.length ? `${nearOf ? `<p class="card">${L(`Pas de mosquée trouvée à <b>${esc(nearOf)}</b>. Voici les plus proches :`, `No mosque found in <b>${esc(nearOf)}</b>. Here are the nearest ones:`)}</p>` : ''}${viaOsm ? `<p class="sm dim">${L('Mawaqit n’est pas connecté : voici les mosquées connues d’OpenStreetMap, sans horaires publiés. L’entrée des prières sera estimée à l’emplacement choisi et tu pourras noter les heures de Jamaʿa.', 'Mawaqit is not connected: these are the mosques known to OpenStreetMap, without published times. Start times will be calculated for the chosen location and you can note the Jamaʿa times.')} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>` : ''}<div class="list">${found.map((m, i) => `<button data-a="pickM" data-v="${i}"><span class="g4" style="flex:1"><b style="font-weight:600">${esc(m.name)}</b><span class="sm dim">${esc(m.place)}</span>${Object.keys(m.days).length || m.src === 'osm' ? '' : `<span class="sm bad">${L('Horaires indisponibles', 'Times unavailable')}</span>`}</span>${m.dist != null && isFinite(m.dist) ? `<span class="sm dim num">${m.dist < 1000 ? Math.round(m.dist) + ' m' : (m.dist / 1000).toFixed(1) + ' km'}</span>` : ''}</button>`).join('')}</div>` : `<p class="card">${L('Aucune mosquée trouvée. Essaie un autre nom ou une autre ville.', 'No mosque found. Try another name or city.')}</p>`;
+  if (fState) return `<p class="card">${fState}</p>${missing()}`; if (!found) return '';
+  return found.length ? `${nearOf ? `<p class="card">${L(`Pas de mosquée trouvée à <b>${esc(nearOf)}</b>. Voici les plus proches :`, `No mosque found in <b>${esc(nearOf)}</b>. Here are the nearest ones:`)}</p>` : ''}${viaOsm ? `<p class="sm dim">${L('Mawaqit n’est pas connecté : voici les mosquées des bases ouvertes OpenStreetMap et Overture Maps, sans horaires publiés. L’entrée des prières sera estimée à l’emplacement choisi et tu pourras noter les heures de Jamaʿa.', 'Mawaqit is not connected: these are the mosques from the open databases OpenStreetMap and Overture Maps, without published times. Start times will be calculated for the chosen location and you can note the Jamaʿa times.')} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">© Overture Maps Foundation</a></p>` : ''}<div class="list">${found.map((m, i) => `<button data-a="pickM" data-v="${i}"><span class="g4" style="flex:1"><b style="font-weight:600">${esc(m.name)}</b><span class="sm dim">${esc(m.place)}</span>${m.chk ? `<span class="sm dim">${L('À confirmer : vérifie qu’on y prie bien.', 'To confirm: check that prayers are held there.')}</span>` : ''}${Object.keys(m.days).length || m.src === 'osm' ? '' : `<span class="sm bad">${L('Horaires indisponibles', 'Times unavailable')}</span>`}</span>${m.dist != null && isFinite(m.dist) ? `<span class="sm dim num">${m.dist < 1000 ? Math.round(m.dist) + ' m' : (m.dist / 1000).toFixed(1) + ' km'}</span>` : ''}</button>`).join('')}</div>${missing()}` : `<p class="card">${L('Aucune mosquée trouvée. Essaie un autre nom ou une autre ville.', 'No mosque found. Try another name or city.')}</p>${missing()}`;
 }
+const missing = () => { const q = encodeURIComponent(L('mosquée ', 'mosque ') + (lastQ || '')).trim(); return `<div class="card g12"><b style="font-weight:600">${L('Ta mosquée n’est pas dans la liste ?', 'Is your mosque not listed?')}</b><span class="sm dim">${L('Retrouve son adresse sur Plans ou Waze, puis ajoute-la ici.', 'Find its address on Apple Maps or Waze, then add it here.')}</span><div class="two"><a class="b s" href="https://maps.apple.com/?q=${q}" target="_blank" rel="noopener">Plans</a><a class="b s" href="https://waze.com/ul?q=${q}" target="_blank" rel="noopener">Waze</a></div><button class="b s p" data-a="addM">${L('Ajouter ma mosquée', 'Add my mosque')}</button></div>`; };
 const paintRes = () => { const r = $('#res'); if (r) r.innerHTML = results(); };
 async function find(fn) {
   fState = 'load'; nearOf = ''; paintRes();
@@ -730,7 +753,7 @@ V.sources = () => `${top_(L('Sources et écoles juridiques', 'Sources and school
 <div class="g12"><h2>${L('Mon école', 'My school')}</h2>${sel('school', L('Sert à adapter le guide et à mettre en avant la position correspondante', 'Used to adapt the guide and highlight the matching position'), [['', L('Non précisée', 'Not specified')], ...Object.entries(SCH)], S.school)}<p class="sm dim">${L('Les quatre écoles sont reconnues. Une différence entre elles n’est pas une erreur.', 'All four schools are recognised. A difference between them is not a mistake.')}</p></div>
 <div class="g8">${Object.keys(DIV).map(k => divs(k).replace(/<summary>.*?<\/summary>/, `<summary>${T(k === 'wudu' ? LES[0].t : k === 'adhan' ? LES[3].t : (K[k === 'tashahhud' ? 'tash' : k] || {}).t)}</summary>`)).join('')}</div>
 <div class="g12"><h2>${L('Textes', 'Texts')}</h2><dl><div><dt>${L('Coran', 'Qurʾan')}</dt><dd>${L('Texte uthmani, lecture Hafs. Traduction française de Muhammad Hamidullah.', 'Uthmani script, Hafs reading. English translation: Saheeh International.')}</dd></div>${Object.entries(D).map(([k, d]) => `<div><dt>${d[1].split(/[.,]/)[0]}</dt><dd>${T(d[3])}</dd></div>`).join('')}<div><dt>${L('Sourate dans les deux premières rakʿât seulement', 'Surah only in the first two rakʿât')}</dt><dd>Bukhârî 776</dd></div></dl></div>
-<div class="g12"><h2>${L('Services', 'Services')}</h2><dl><div><dt>${L('Horaires des mosquées', 'Mosque times')}</dt><dd><a href="https://mawaqit.net" target="_blank" rel="noopener">Mawaqit</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></dd></div><div><dt>${L('Récitations du Coran', 'Qurʾan recitations')}</dt><dd><a href="https://quranicaudio.com" target="_blank" rel="noopener">QuranicAudio</a></dd></div><div><dt>${L('Invocations', 'Supplications')}</dt><dd>${L('Voix de Hamad ad-Durayhim,', 'Voice of Hamad ad-Durayhim,')} <a href="https://www.hisnmuslim.com" target="_blank" rel="noopener">Hisn al-Muslim</a></dd></div><div><dt>${L('Appel à la prière', 'Call to prayer')}</dt><dd><a href="https://aladhan.com" target="_blank" rel="noopener">AlAdhan</a></dd></div><div><dt>${L('Horaires calculés', 'Calculated times')}</dt><dd>adhan-js</dd></div></dl></div>`;
+<div class="g12"><h2>${L('Services', 'Services')}</h2><dl><div><dt>${L('Horaires des mosquées', 'Mosque times')}</dt><dd><a href="https://mawaqit.net" target="_blank" rel="noopener">Mawaqit</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps</a></dd></div><div><dt>${L('Récitations du Coran', 'Qurʾan recitations')}</dt><dd><a href="https://quranicaudio.com" target="_blank" rel="noopener">QuranicAudio</a></dd></div><div><dt>${L('Invocations', 'Supplications')}</dt><dd>${L('Voix de Hamad ad-Durayhim,', 'Voice of Hamad ad-Durayhim,')} <a href="https://www.hisnmuslim.com" target="_blank" rel="noopener">Hisn al-Muslim</a></dd></div><div><dt>${L('Appel à la prière', 'Call to prayer')}</dt><dd><a href="https://aladhan.com" target="_blank" rel="noopener">AlAdhan</a></dd></div><div><dt>${L('Horaires calculés', 'Calculated times')}</dt><dd>adhan-js</dd></div></dl></div>`;
 
 /* ───────── Navigation et actions ───────── */
 const NAV = [['accueil', 'home', ['Accueil', 'Home']], ['prieres', 'pray', ['Prières', 'Prayers']], ['apprendre', 'book', ['Apprendre', 'Learn']], ['qibla', 'comp', 'Qibla'], ['profil', 'user', ['Profil', 'Profile']]];
@@ -800,8 +823,9 @@ const ACT = {
   use(v) { S.surah = +v; S.surah2 = 0; save(); render(true); toast(SNAME[v] + L(' sera utilisée dans tes prières', ' will be used in your prayers')); },
   known(v) { tog('known', +v); save(); render(true); },
   wu(v) { const n = wi + +v; if (n >= WUDU.length) { wi = 0; if (!S.lessons.includes(0)) S.lessons.push(0); save(); toast(L('Ablutions terminées', 'Wudû completed')); return go('apprendre'); } wi = Math.max(0, n); stop(); render(); },
-  near() { find(async () => SOURCE.near(await locate())); },
-  pickM(i) { S.mosque = found[i]; S.mode = 'mosque'; if (!S.mset && S.mosque.cc) S.method = METH_CC[S.mosque.cc] || 'MuslimWorldLeague'; mErr = false; save(); toast(L('Mosquée enregistrée', 'Mosque saved')); go('accueil'); refreshMosque(true); },
+  near() { lastQ = ''; find(async () => SOURCE.near(await locate())); },
+  pickM(i) { const { key, city, ...m } = found[i]; S.mosque = { ...m, at: m.at || Date.now() }; S.mode = 'mosque'; if (!S.mset && S.mosque.cc) S.method = METH_CC[S.mosque.cc] || 'MuslimWorldLeague'; mErr = false; save(); toast(L('Mosquée enregistrée', 'Mosque saved')); go('accueil'); refreshMosque(true); },
+  addM() { dlg(`<form data-f="addM" class="g18"><h2>${L('Ajouter ma mosquée', 'Add my mosque')}</h2><label class="fld"><span>${L('Nom de la mosquée', 'Mosque name')}</span><input type="search" id="an" required maxlength="80" autocomplete="off"></label><label class="fld"><span>${L('Adresse ou ville', 'Address or city')}</span><input type="search" id="aa" maxlength="150" autocomplete="off"></label><p class="sm dim">${L('Tu es sur place ? Laisse l’adresse vide : ta position sera utilisée. La mosquée est enregistrée sur ton appareil seulement.', 'Are you there now? Leave the address empty: your location will be used. The mosque is saved on your device only.')}</p><p class="sm bad" id="ae" role="alert"></p><button class="b p">${L('Ajouter', 'Add')}</button><button class="b" type="button" data-a="close">${L('Annuler', 'Cancel')}</button></form>`); },
   jam() {
     const R = S.mosque.jr || [];
     dlg(`<form data-f="jam" class="g18"><div class="g8"><h2>${L('Heures de Jamaʿa', 'Jamaʿa times')}</h2><p class="dim sm">${L('Relève-les sur l’écran ou l’affiche de ta mosquée. Elles sont gardées : pense à les mettre à jour quand la mosquée les change.', 'Copy them from your mosque’s screen or poster. They are kept: update them when the mosque changes them.')}</p></div>${P.map((p, i) => { const x = R[i] || '', f = x && x[0] !== '+'; return `<div style="display:grid;grid-template-columns:70px 1fr 1.1fr;gap:8px;align-items:center"><b style="font-weight:600">${p.n}</b><select id="js${i}" data-j="${i}" aria-label="${p.n}, Jamaʿa">${[['', L('Inconnue', 'Unknown')], ['f', L('Heure fixe', 'Fixed time')], ...[5, 10, 15, 20, 30].map(n => ['+' + n, `+${n} min`])].map(([v, t]) => `<option value="${v}" ${(f ? 'f' : x) === v ? 'selected' : ''}>${t}</option>`).join('')}</select><input type="time" id="jt${i}" aria-label="${p.n}, ${L('heure fixe', 'fixed time')}" value="${f ? x : ''}" ${f ? '' : 'disabled style="visibility:hidden"'}></div>`; }).join('')}<div class="two"><button type="button" class="b" data-a="close">${L('Annuler', 'Cancel')}</button><button class="b p">${L('Enregistrer', 'Save')}</button></div></form>`);
@@ -821,6 +845,13 @@ const ACT = {
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) ACT[b.dataset.a](b.dataset.v, b); else if (e.target.id === 'dlg') e.target.close(); });
 document.addEventListener('submit', e => { e.preventDefault();
+  if (e.target.dataset.f === 'addM') {
+    const n = $('#an').value.trim(), a = $('#aa').value.trim(), f = e.target, bt = f.querySelector('.p'); if (!n || bt.disabled) return; bt.disabled = true; $('#ae').textContent = '';
+    (async () => { const t = a ? await Osm.place(a) : { ...await locate(), display_name: L('Ajoutée à ma position', 'Added at my location') }; if (!t) throw { loc: L('Adresse introuvable. Essaie avec la rue et la ville, ou la ville seule.', 'Address not found. Try the street and city, or the city alone.') };
+      if (!f.isConnected) return; found = [{ id: 'moi' + Date.now(), src: 'osm', name: n, place: a ? t.display_name.split(', ').slice(0, 4).join(', ') : t.display_name, lat: +t.lat, lon: +t.lon, cc: t.address?.country_code || '', tz: '', days: {}, at: Date.now() }]; $('#dlg').close(); ACT.pickM(0); found = null;
+    })().catch(x => { if (f.isConnected) { bt.disabled = false; $('#ae').textContent = x?.loc || L('La recherche d’adresse ne répond pas. Réessaie plus tard.', 'The address search is not responding. Try again later.'); } });
+    return;
+  }
   if (e.target.dataset.f === 'jam') {
     S.mosque.jr = P.map((_, i) => { const v = $('#js' + i).value; return v === 'f' ? $('#jt' + i).value : v; });
     save(); $('#dlg').close(); render(true); return toast(L('Heures de Jamaʿa enregistrées', 'Jamaʿa times saved'));
@@ -829,7 +860,7 @@ document.addEventListener('submit', e => { e.preventDefault();
     const g = k => P.map((_, i) => $('#' + k + i).value || null), t = g('mt'), j = g('mj'), up = t.every((x, i) => !i || toMin(x) > toMin(t[i - 1]) || i === 4), ok = j.every((x, i) => x == null || toMin(x) >= toMin(t[i]) || i === 4);
     if (!up || !ok) { $('#me').textContent = up ? L('Une heure de Jamaʿa est avant l’entrée de la prière.', 'A Jamaʿa time is before the prayer begins.') : L('Les prières doivent être dans l’ordre de la journée.', 'Prayers must be in order of the day.'); return; }
     S.mosque.days = { [zoneNow(S.mosque.tz).key]: { t, j, ju: [], man: 1 } }; S.mosque.at = Date.now(); save(); $('#dlg').close(); render(true); return toast(L('Horaires enregistrés', 'Times saved'));
-  } const w = $('#q').value.trim(); if (w.length < 2) return toast(L('Écris au moins 2 lettres.', 'Type at least 2 letters.')); $('#q').blur(); find(() => SOURCE.search(w)); });
+  } const w = $('#q').value.trim(); if (w.length < 2) return toast(L('Écris au moins 2 lettres.', 'Type at least 2 letters.')); $('#q').blur(); lastQ = w; find(() => SOURCE.search(w)); });
 document.addEventListener('input', e => { const k = e.target.dataset.c; if (k === 'arS' || k === 'frS') { S[k] = +e.target.value; save(); document.documentElement.style.setProperty(k === 'arS' ? '--ar' : '--fr', S[k]); } });
 document.addEventListener('change', async e => {
   const el = e.target, k = el.dataset.c; if (el.dataset.j) { const t = $('#jt' + el.dataset.j), f = el.value === 'f'; t.disabled = !f; t.required = f; t.style.visibility = f ? '' : 'hidden'; return; }
