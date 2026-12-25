@@ -1,0 +1,60 @@
+:root{--fond:#eef1f8;--carte:#fff;--encre:#1a2142;--doux:#5a6285;--trait:#cfd6e8;--action:#3546d6;--action2:#2331a3;--sur:#fff;--laiton:#f0b22e;--laiton2:#b47c0c;--ok:#0b7a5c;--okf:#d8f3e9;--ko:#bd2f3f;--kof:#fde3e4;--term:#141a35}
+@media(prefers-color-scheme:dark){:root{--fond:#12172e;--carte:#1c2344;--encre:#edf0fb;--doux:#a7afd2;--trait:#39426f;--action:#93a0ff;--action2:#5f6ee0;--sur:#12172e;--ok:#5fd6b0;--okf:#143c3a;--ko:#ff929b;--kof:#45233a;--term:#0b0f22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:17px/1.5 ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif}
+main{max-width:660px;margin:auto;padding:16px 16px 48px}
+h1,h2,h3,p{margin:0}h1,h2{line-height:1.2;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--laiton);outline-offset:2px}
+code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+p code,li code,h2 code,.choix code{background:var(--fond);border:1px solid var(--trait);border-radius:5px;padding:0 5px;overflow-wrap:anywhere}
+.haut{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.logo{font-weight:800;font-size:1.35rem;display:flex;align-items:center;gap:8px}
+.logo svg{width:30px;height:30px}
+.stats{display:flex;gap:16px;color:var(--doux);font-size:.95rem}.stats b{color:var(--encre);font-variant-numeric:tabular-nums}
+.intro{margin-bottom:28px}.intro h1{font-size:1.9rem;margin-bottom:8px}.intro p{color:var(--doux);margin-bottom:18px}
+.btn{border:0;border-radius:14px;background:var(--action);color:var(--sur);font-weight:700;padding:13px 22px;box-shadow:0 4px 0 var(--action2)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--action2)}
+.btn:disabled{background:var(--trait);color:var(--doux);box-shadow:none;cursor:default}
+.lien{background:none;border:0;color:var(--doux);text-decoration:underline;padding:8px}
+.unite{margin-bottom:34px}.unite h2{font-size:1.25rem}.unite>p{color:var(--doux);margin:2px 0 12px}
+/* chaque unité est une serrure : une goupille réussie s'aligne sur la ligne de coupe */
+.serrure{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--carte);border:2px solid var(--trait);border-radius:18px;padding:0 10px 14px}
+.serrure::before{content:"";position:absolute;left:0;right:0;top:112px;border-top:2px dashed var(--laiton2)}
+.gou{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;border-radius:12px;min-width:0}
+.gou:disabled{cursor:default}
+.puits{height:150px;display:flex;flex-direction:column;align-items:center}
+.ressort{width:22px;height:var(--h,24px);background:repeating-linear-gradient(var(--doux) 0 2px,transparent 2px 7px);opacity:.6;transition:height .5s}
+.corps{position:relative;width:54px;height:62px;border-radius:10px 10px 27px 27px;background:var(--trait);color:var(--doux);display:grid;place-items:center;font-weight:800;font-size:1.15rem}
+.gou.ouverte .corps{background:var(--action);color:var(--sur);box-shadow:0 4px 0 var(--action2)}
+.gou.faite .corps{background:var(--laiton);color:#33240a;box-shadow:0 4px 0 var(--laiton2)}
+.gou:nth-child(1){--h:14px}.gou:nth-child(2){--h:32px}.gou:nth-child(3){--h:22px}.gou.faite{--h:50px}
+.nom{font-size:.9rem;line-height:1.25;font-weight:600;text-align:center;overflow-wrap:anywhere}.gou:disabled .nom{color:var(--doux);font-weight:500}
+.pied{border-top:2px solid var(--trait);padding-top:16px;color:var(--doux);font-size:.9rem}
+.barre{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.barre button{background:none;border:0;font-size:1.6rem;line-height:1;padding:8px;color:var(--doux)}
+.jauge{flex:1;height:14px;border-radius:9px;background:var(--trait);overflow:hidden}.jauge i{display:block;height:100%;background:var(--laiton);border-radius:9px;transition:width .3s}
+.essais{font-weight:700;font-size:.95rem;white-space:nowrap}
+.etape h2{font-size:1.45rem;margin-bottom:14px}.etape>p{margin-bottom:14px}
+.choix{display:grid;gap:10px;margin-top:18px}
+.choix button,.mots button{background:var(--carte);border:2px solid var(--trait);border-bottom-width:4px;border-radius:14px;padding:13px 16px;text-align:left}
+.choix button[aria-pressed=true]{border-color:var(--action);box-shadow:inset 0 0 0 1px var(--action)}
+.choix .bon{border-color:var(--ok)!important;background:var(--okf)}.choix .faux{border-color:var(--ko)!important;background:var(--kof)}
+.mots{display:grid;gap:8px;min-height:20px;margin-bottom:14px}.mots.rep{border-bottom:2px solid var(--trait);padding-bottom:14px;min-height:72px}
+.champ{width:100%;background:var(--carte);border:2px solid var(--trait);border-radius:12px;padding:11px 14px}
+label{display:block;font-weight:600;font-size:.95rem;margin-bottom:12px}label .champ{font-weight:400;margin-top:4px}
+.bas{margin-top:24px;border-radius:16px}.bas .btn{width:100%}
+.bas.bien,.bas.mal{padding:16px}.bas.bien{background:var(--okf)}.bas.mal{background:var(--kof)}
+.bas h3{margin-bottom:4px}.bien h3{color:var(--ok)}.mal h3{color:var(--ko)}.bas p{margin-bottom:14px}
+.sim{background:var(--carte);border:2px solid var(--trait);border-radius:16px;padding:16px;margin-top:16px}
+.requete{background:var(--term);color:#dfe5ff;border-radius:10px;padding:12px;margin:12px 0;overflow-wrap:anywhere;white-space:pre-wrap}.requete mark{background:none;color:#ffc94d}
+.term{background:var(--term);color:#dfe5ff;border-radius:14px;padding:14px;margin-top:16px}
+.term pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow-y:auto;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.term form{display:flex;gap:8px;font:16px ui-monospace,Menlo,Consolas,monospace;margin-top:6px}.term input{flex:1;min-width:0;background:none;border:0;border-bottom:1px solid #5a6285;color:#fff;font:inherit}
+.indice{margin-top:8px}.msg{margin-top:10px}.msg:empty{display:none}
+.mail button{display:block;width:100%;text-align:left;background:none;border:2px solid transparent;border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}
+.mail button:hover{border-color:var(--trait)}.mail button[aria-pressed=true]{border-color:var(--ko);background:var(--kof)}
+.fausse-alerte{border:2px solid var(--laiton2);border-radius:12px;padding:12px;margin-top:12px}
+.fin{text-align:center;padding-top:30px}.fin svg{width:120px;height:120px}.fin h1{margin:16px 0 8px}.fin p{color:var(--doux);margin-bottom:22px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
