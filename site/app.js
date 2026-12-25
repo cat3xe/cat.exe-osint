@@ -31,7 +31,7 @@ function lecon(l) {
 
   function affiche(e) {
     app.innerHTML = `<div class="barre"><button aria-label="Quitter la leçon">×</button><div class="jauge" role="progressbar" aria-label="Progression" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${reussies}"><i style="width:${reussies / total * 100}%"></i></div><span class="essais">Essais : ${essais}</span></div>
-      <section class="etape"><h2 tabindex="-1">${texte(e.q || e.t)}</h2>${(e.p || []).map(p => `<p>${texte(p)}</p>`).join("")}<div class="zone-ex"></div></section><div class="bas" role="status"></div>`;
+      <section class="etape"><h2 tabindex="-1">${texte(e.q || e.t)}</h2>${(e.p || []).map(p => `<p>${texte(p)}</p>`).join("")}${e.code ? `<pre class="bloc"><code>${esc(e.code)}</code></pre>` : ""}<div class="zone-ex"></div></section><div class="bas" role="status"></div>`;
     const z = app.querySelector(".zone-ex"), bas = app.querySelector(".bas");
     app.querySelector(".barre button").onclick = accueil;
     app.querySelector("h2").focus({ preventScroll: true }); app.querySelector("h2").style.outline = "none"; scrollTo(0, 0);
