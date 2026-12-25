@@ -16,3 +16,5 @@ historique_noms.json
 *.maj
 h8mail_config.ini
 outils_externes/
+crochet.html
+worker.js

@@ -2,6 +2,8 @@ const app = document.getElementById("app"), CLE = "crochet-v1", ESSAIS = 4;
 const TOUTES = UNITES.flatMap(u => u.lecons);
 let etat = { xp: 0, serie: 0, jour: "", faites: [] };
 try { etat = { ...etat, ...JSON.parse(localStorage.getItem(CLE)) }; } catch {}
+etat.faites = (Array.isArray(etat.faites) ? etat.faites : []).filter(id => TOUTES.some(l => l.id === id));
+if (typeof etat.xp !== "number" || etat.xp < 0) etat.xp = 0;
 const sauve = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch {} };
 const jour = (d = 0) => { const x = new Date(); x.setDate(x.getDate() + d); return x.toLocaleDateString("sv"); };
 const texte = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
