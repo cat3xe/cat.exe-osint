@@ -60,3 +60,4 @@ label{display:block;font-weight:600;font-size:.95rem;margin-bottom:12px}label .c
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .bloc{background:var(--term);border-radius:12px;padding:14px;margin:4px 0 2px;overflow-x:auto}
 .bloc code{display:block;color:#dfe5ff;font-size:13.5px;line-height:1.6;white-space:pre;background:none;border:0;padding:0}
+.res{margin:12px 0 0;padding-left:20px}.res li{margin:3px 0}

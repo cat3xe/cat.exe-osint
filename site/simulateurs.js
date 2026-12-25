@@ -3,9 +3,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 /* Mini moteur SQL : évalue vraiment la clause WHERE, donc toute injection valide marche. */
 const COMPTES = [{ user: "admin", pass: "Tr0p-L0ng-2026" }, { user: "lea", pass: "soleil" }];
-const reqSQL = (u, p) => `SELECT * FROM users WHERE user='${u}' AND pass='${p}'`;
-function sqlConnexion(u, p) {
-  const src = reqSQL(u, p).split(/WHERE /)[0].length + 6, s = reqSQL(u, p).slice(src), t = [];
+const PRODUITS = [{ nom: "Café moulu", secret: 0 }, { nom: "Thé vert", secret: 0 }, { nom: "Mug Moka", secret: 0 }, { nom: "Accès admin — CODE{injection_lue}", secret: 1 }];
+function tokeniseSQL(s) {
+  const t = [];
   for (let i = 0; i < s.length;) {
     if (/\s/.test(s[i])) { i++; continue; }
     if (s.startsWith("--", i) || s[i] === "#") break;
@@ -15,14 +15,19 @@ function sqlConnexion(u, p) {
       if (!ferme) return { erreur: "apostrophe non fermée" };
       t.push({ k: "val", v }); continue;
     }
-    const m = /^(\d+|[a-z_]\w*|<>|!=|[=();])/i.exec(s.slice(i));
+    const m = /^(\d+|[a-z_]\w*|<>|!=|[=();%])/i.exec(s.slice(i));
     if (!m) return { erreur: `caractère inattendu ${s[i]}` };
     i += m[0].length;
     if (m[0] === ";") break;
-    t.push(/^\d/.test(m[0]) ? { k: "val", v: +m[0] } : /^(or|and|not|true|false)$/i.test(m[0]) ? { k: m[0].toLowerCase() } : /^\w/.test(m[0]) ? { k: "col", v: m[0].toLowerCase() } : { k: m[0] });
+    t.push(/^\d/.test(m[0]) ? { k: "val", v: +m[0] } : /^(or|and|not|like|true|false)$/i.test(m[0]) ? { k: m[0].toLowerCase() } : /^\w/.test(m[0]) ? { k: "col", v: m[0].toLowerCase() } : { k: m[0] });
   }
+  return { t };
+}
+const commeLIKE = (txt, motif) => new RegExp("^" + String(motif).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*").replace(/_/g, ".") + "$", "is").test(txt);
+function filtreSQL(rows, whereStr) {
+  const tk = tokeniseSQL(whereStr); if (tk.erreur) return { erreur: tk.erreur };
   const evalue = l => {
-    let i = 0;
+    const t = tk.t; let i = 0;
     const est = k => t[i] && t[i].k === k && ++i;
     const atome = () => {
       if (est("(")) { const v = ou(); if (!est(")")) throw "parenthèse non fermée"; return v; }
@@ -32,14 +37,16 @@ function sqlConnexion(u, p) {
       if (x.k === "col") { if (!(x.v in l)) throw `colonne inconnue ${x.v}`; return l[x.v]; }
       throw `erreur près de ${x.k}`;
     };
-    const comp = () => { const a = atome(); if (est("=")) return a == atome(); if (est("!=") || est("<>")) return a != atome(); return typeof a === "string" ? parseInt(a) > 0 : !!a; };
+    const comp = () => { const a = atome(); if (est("like")) return commeLIKE(a, atome()); if (est("=")) return a == atome(); if (est("!=") || est("<>")) return a != atome(); return typeof a === "string" ? parseInt(a) > 0 : !!a; };
     const non = () => est("not") ? !non() : comp();
     const et = () => { let v = non(); while (est("and")) { const b = non(); v = v && b; } return v; };
     const ou = () => { let v = et(); while (est("or")) { const b = et(); v = v || b; } return v; };
     const v = ou(); if (i < t.length) throw "syntaxe incorrecte"; return v;
   };
-  try { return { compte: COMPTES.filter(evalue)[0] }; } catch (e) { return { erreur: String(e) }; }
+  try { return { lignes: rows.filter(evalue) }; } catch (e) { return { erreur: String(e) }; }
 }
+function sqlConnexion(u, p) { const r = filtreSQL(COMPTES, `user='${u}' AND pass='${p}'`); return r.erreur ? { erreur: r.erreur } : { compte: r.lignes[0] }; }
+function sqlRecherche(s) { const r = filtreSQL(PRODUITS, `nom LIKE '%${s}%' AND secret=0`); return r.erreur ? r : { lignes: r.lignes }; }
 
 /* Analyse le HTML dans un document inerte : rien n'est exécuté ni chargé. */
 function xssDetecte(html) {
@@ -104,6 +111,20 @@ const SIMS = {
       ev.preventDefault(); const x = sqlConnexion(f.u.value, f.p.value);
       m.textContent = x.erreur ? `Erreur SQL : ${x.erreur}. Le site laisse donc passer ta saisie dans la requête.` : x.compte ? `Connecté en tant que ${x.compte.user}.` : "Identifiants refusés.";
       if (x.compte?.user === "admin") gagne();
+    };
+  },
+  sqlr(el, e, gagne) {
+    el.innerHTML = `<form class="sim"><p><b>Boutique Moka</b> — recherche d'un produit</p>
+      <label>Rechercher<input class="champ mono" name="q" value="café" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <div>Requête envoyée à la base :</div><div class="requete mono"></div><button class="btn">Chercher</button><div class="zone"></div></form>`;
+    const f = el.firstChild, r = el.querySelector(".requete"), z = el.querySelector(".zone");
+    const maj = () => r.innerHTML = `SELECT nom FROM produits WHERE nom LIKE '%<mark>${esc(f.q.value)}</mark>%' AND secret=0`;
+    f.oninput = maj; maj();
+    f.onsubmit = ev => {
+      ev.preventDefault(); const x = sqlRecherche(f.q.value);
+      z.innerHTML = x.erreur ? `<p class="msg">Erreur SQL : ${esc(x.erreur)}. Ta saisie passe donc dans la requête.</p>`
+        : x.lignes.length ? `<ul class="res">${x.lignes.map(l => `<li>${esc(l.nom)}</li>`).join("")}</ul>` : `<p class="msg">Aucun produit trouvé.</p>`;
+      if (!x.erreur && x.lignes.some(l => l.secret)) gagne();
     };
   },
   xss(el, e, gagne) {
